@@ -562,6 +562,8 @@ $script:PackageManifest = @{
             @{ Name = "comment-checker"; Install = { npm install -g @code-yeongyu/comment-checker 2>&1 | Out-Null; $true } }
             @{ Name = "ast-grep"; Install = { npm install -g @ast-grep/cli 2>&1 | Out-Null; $true } }
             @{ Name = "GitHub CLI"; Install = { if (Get-Command gh -ErrorAction SilentlyContinue) { $true } elseif ($IsWindows) { winget install --id GitHub.cli --silent --accept-package-agreements 2>&1 | Out-Null; $true } else { $false } } }
+            @{ Name = "spec-kit CLI (Spec-Driven Development)"; Install = { if (Get-Command specify -ErrorAction SilentlyContinue) { $true } else { if (Get-Command uv -ErrorAction SilentlyContinue) { & "uv" tool install specify-cli --from git+https://github.com/github/spec-kit.git 2>&1 | Out-Null; $true } else { npm install -g specify-cli 2>&1 | Out-Null; $true } } } }
+            @{ Name = "codegraph (Code Knowledge Graph)"; Install = { npm install -g @colbymchenry/codegraph 2>&1 | Out-Null; $true }; Check = { Get-Command codegraph -ErrorAction SilentlyContinue } }
         )
     }
     Extras = @{
@@ -772,25 +774,60 @@ function Main {
         Write-Host "  $($C.Dim)$('─' * ($TerminalWidth - 4))$R"
 
         $confDir = "$env:USERPROFILE\.config\opencode"
-        $confUrl = "https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master/config"
         $repoDir = if ($MyInvocation.MyCommand.Path) { Split-Path -Parent $MyInvocation.MyCommand.Path } else { $null }
 
         if (-not (Test-Path $confDir)) { New-Item -ItemType Directory -Path $confDir -Force | Out-Null }
 
+        # ── Sync config files ────────────────────────────────────────
+        $configKeys = @("opencode.json", "oh-my-openagent.json", "AGENTS.md")
+        $configSrcs = @("config\opencode.json", "config\oh-my-openagent.json", "config\AGENTS.md")
+
         if ($repoDir -and (Test-Path "$repoDir\config")) {
-            Invoke-NexusTask -Name "Sync local config" -Task {
-                Copy-Item -Path "$($using:repoDir)\config\*" -Destination $using:confDir -Force -Recurse; $true
-            } -Quiet:$Turbo
+            for ($i = 0; $i -lt $configKeys.Count; $i++) {
+                $srcPath = "$repoDir\$($configSrcs[$i])"
+                $dstPath = "$confDir\$($configKeys[$i])"
+                Invoke-NexusTask -Name "Config: $($configKeys[$i])" -Task {
+                    if (Test-Path $using:srcPath) {
+                        Copy-Item -LiteralPath $using:srcPath -Destination $using:dstPath -Force
+                    }
+                    $true
+                } -Quiet:$Turbo
+            }
         } else {
-            Invoke-NexusTask -Name "opencode.json" -Task {
-                Invoke-RestMethod "$($using:confUrl)/opencode.json" -OutFile "$($using:confDir)\opencode.json" -ErrorAction SilentlyContinue; $true
-            } -Quiet:$Turbo
+            $remoteBase = "https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"
+            for ($i = 0; $i -lt $configKeys.Count; $i++) {
+                $url = "$remoteBase/$($configSrcs[$i])"
+                $dstPath = "$confDir\$($configKeys[$i])"
+                Invoke-NexusTask -Name "Config: $($configKeys[$i])" -Task {
+                    try { Invoke-RestMethod $using:url -OutFile $using:dstPath -ErrorAction Stop } catch {}
+                    $true
+                } -Quiet:$Turbo
+            }
+        }
+
+        # ── Verify speckit agent in config ──────────────────────────
+        $ocConfig = Get-Content "$confDir\opencode.json" -Raw | ConvertFrom-Json
+        $hasSpeckit = $ocConfig.agent.PSObject.Properties.Name -contains 'speckit'
+        if ($hasSpeckit) {
+            Write-NexusStatus "SpecKit agent verified" "SUCCESS"
+        } else {
+            Write-NexusStatus "Injecting missing SpecKit agent" "WARN"
+            $speckitConfig = @{
+                mode = 'primary'
+                description = 'SpecKit Agent — Spec-Driven Development end-to-end'
+                model = 'opencode-go/deepseek-v4-flash'
+                prompt = 'You are the SpecKit Agent. Execute the full 7-step SDD workflow: constitution, specify, clarify, plan, validate, tasks, implement. Always use /speckit.* commands. Never skip steps. See AGENTS.md for full instructions.'
+            }
+            $ocConfig.agent | Add-Member -NotePropertyName 'speckit' -NotePropertyValue $speckitConfig -Force
+            $ocConfig | ConvertTo-Json -Depth 10 | Set-Content "$confDir\opencode.json" -Force
+            Write-NexusStatus "SpecKit agent injected" "SUCCESS"
         }
 
         # Final verification
         Write-Host ""
         Write-NexusStatus "Running health checks..." "INFO"
         Invoke-NexusTask -Name "oh-my-openagent doctor" -Task { bunx oh-my-openagent doctor 2>&1 | Out-Null; $true } -Quiet -Critical
+        Invoke-NexusTask -Name "codegraph init" -Task { if (Get-Command codegraph -ErrorAction SilentlyContinue) { codegraph init -i 2>&1 | Out-Null }; $true } -Quiet
 
         $duration = (Get-Date) - $startTime
         Show-CompletionScreen -Success ($script:ProgressData.FailedTasks -eq 0) -Duration $duration
@@ -807,3 +844,4 @@ function Main {
 
 # Execute
 Main
+

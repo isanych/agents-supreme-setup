@@ -2,34 +2,56 @@
   "$schema": "https://raw.githubusercontent.com/code-yeongyu/oh-my-openagent/dev/assets/oh-my-opencode.schema.json",
   "agents": {
     "sisyphus": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#00CED1"
     },
     "oracle": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#9B59B6"
     },
     "librarian": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#3498DB"
     },
     "explore": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#2ECC71"
     },
     "multimodal-looker": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#E67E22"
     },
     "prometheus": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#E74C3C"
     },
     "metis": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#1ABC9C"
     },
     "momus": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#F39C12"
     },
     "atlas": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#27AE60"
     },
     "sisyphus-junior": {
-      "model": "opencode-go/deepseek-v4-flash"
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#7F8C8D"
+    },
+    "speckit": {
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#FF7A7A"
+    },
+    "hephaestus": {
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#FF8C00"
+    },
+    "caveman": {
+      "model": "opencode-go/deepseek-v4-flash",
+      "color": "#FFD700"
     }
   },
   "categories": {
@@ -115,6 +137,12 @@
           "command": "npx",
           "args": ["-y", "@modelcontextprotocol/server-memory"],
           "description": "Advanced graph-based memory"
+        }
+,
+        "codegraph": {
+          "command": "codegraph",
+          "args": ["serve", "--mcp"],
+          "description": "Pre-indexed code knowledge graph — 92% fewer tool calls for code exploration"
         }
       }
     },

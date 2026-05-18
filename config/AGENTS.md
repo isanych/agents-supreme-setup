@@ -81,3 +81,44 @@ When user says `ulw` or `ultrawork`:
 3. If no matching skill found locally, use web search OR run `npx openskills read <skill-name>` to find and load a relevant skill from the ecosystem.
 4. Only proceed without a skill if none exists after searching.
 5. Do NOT list individual skills here - rely on directory scanning.
+
+## SpecKit Agent
+
+### @speckit
+Unified Spec-Driven Development agent — complete 7-step workflow.
+Runs autonomously: constitution → specify → clarify → plan → validate → tasks → implement.
+Uses real /speckit.* commands via the official spec-kit CLI.
+
+### Workflow
+1. User: @speckit [idea or requirement]
+2. Agent executes all 7 steps automatically using /speckit.* commands
+3. Agent delivers production-ready code + full .specify/ artifact set
+4. Agent prompts you to test the running app
+
+## CodeGraph (MANDATORY)
+
+CodeGraph builds a pre-indexed semantic knowledge graph of codebases for faster, smarter code exploration (~92% fewer tool calls, ~71% faster).
+
+### INSTALL (one-time, auto-done by installer)
+```powershell
+npm install -g @colbymchenry/codegraph
+```
+
+### INIT (per project)
+```bash
+codegraph init -i
+```
+
+### MANDATORY RULES - ALL AGENTS STRICTLY FOLLOW
+
+1. If `.codegraph/` EXISTS in the project:
+   - ALWAYS use CodeGraph MCP tools as PRIMARY exploration method
+   - Explore agents MUST include in prompt: "This project has CodeGraph initialized (.codegraph/ exists). Use codegraph_explore as PRIMARY tool - never fall back to grep/glob/Read for exploration."
+   - Main session ONLY uses these lightweight tools directly: codegraph_search, codegraph_callers, codegraph_callees, codegraph_impact, codegraph_node
+   - NEVER re-read files that codegraph_explore already returned source for
+   - CodeGraph takes PRIORITY OVER grep/glob/Read/Find for any code understanding task
+
+2. If `.codegraph/` does NOT exist:
+   - At start of ANY agent session, ask: "CodeGraph not initialized. Run codegraph init -i to index?"
+
+3. CodeGraph MCP server is already configured in oh-my-openagent.json - do NOT modify

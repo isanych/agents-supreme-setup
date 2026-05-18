@@ -19,8 +19,8 @@
 | **Agent Orchestration** | oh-my-openagent — Sisyphus loops, Team Mode (8 parallel), 10 sub-agents |
 | **Team Mode** | 8 max parallel members, team task system, team messaging |
 | **Caveman Mode** | Ultra-efficient AGENTS.md — zero fluff, surgical AST/LSP edits, English-only output |
-| **Custom Agents** | `caveman`, `spec-architect`, `self-healer`, `security-auditor`, `docs-writer`, `refactor` |
-| **Sub-Agents** | `sisyphus`, `oracle`, `librarian`, `explore`, `multimodal-looker`, `prometheus`, `metis`, `momus`, `atlas`, `sisyphus-junior` |
+|| **Custom Agents** | `caveman`, `spec-architect`, `self-healer`, `security-auditor`, `docs-writer`, `refactor`, `speckit-planner`, `speckit-builder` |
+|| **Sub-Agents** | `sisyphus`, `oracle`, `librarian`, `explore`, `multimodal-looker`, `prometheus`, `metis`, `momus`, `atlas`, `sisyphus-junior` |
 | **Agent Categories** | visual-engineering, ultrabrain, deep, artistry, quick, unspecified-low, unspecified-high, writing |
 | **Skills** | 343+ unique (326 `~/.claude/skills` + 9 `~/.agents/skills` + 8 unique project) |
 | **Plugins** | 13 plugins — snippets, snip, notify, mem, quota, background-agents, worktree, context-pruning, smart-title, ocwatch, superpowers, supermemory, oh-my-openagent |
@@ -73,10 +73,12 @@ The installer runs 15 automated steps:
 | 8 | **13 essential plugins** |
 | 9 | **OpenSkills — marketplace skills** (from anthropics/skills) |
 | 10 | **Superpowers — workflow skills** (from obra/superpowers) |
-| 11 | **Sub-agents** — sisyphus, oracle, librarian, explore, prometheus, metis, momus, atlas |
-| 12 | **Team Mode** — 8 parallel members, task system, messaging |
-| 13 | **MCP servers** — web-search (Tavily), pdf-reader, google-drive, memory-plus |
-| 14 | Optional: supermemory, themes |
+|| 11 | **Sub-agents** — sisyphus, oracle, librarian, explore, prometheus, metis, momus, atlas, speckit-planner, speckit-builder |
+|| 12 | **Team Mode** — 8 parallel members, task system, messaging |
+|| 13 | **SpecKit CLI** — Spec-Driven Development toolkit (specify CLI from github/spec-kit) |
+|| 14 | **MCP servers** — web-search (Tavily), pdf-reader, google-drive, memory-plus |
+|| 15 | Optional: supermemory, themes |
+|| 16 | Verification + Summary |
 | 15 | Verification + Summary |
 
 ## Plugins
@@ -146,11 +148,12 @@ Use: `skill(name="<skill-name>")` to load any skill.
 |-------|-------------|
 | `caveman` | **Default** — Ultra-efficient coder, zero fluff, max output |
 | `@spec-architect` | Spec-Driven Development — creates SPEC.md from requirements |
+| `@speckit-planner` | SpecKit Planner — full SDD foundation: clarify → constitution → specify → plan → tasks → analyze |
+| `@speckit-builder` | SpecKit Builder — receives planning artifacts and builds everything automatically |
 | `@self-healer` | Autonomous debugging — fixes build/test failures silently |
 | `@security-auditor` | Security audit — finds vulns, secrets, injection risks |
 | `@refactor` | Code refactoring specialist — reduces duplication, modernizes |
 | `@docs-writer` | Documentation writer — clear, concise markdown docs |
-
 ### Sub-Agents (oh-my-openagent)
 
 | Agent | Category | Purpose |
@@ -179,9 +182,9 @@ Use `team_create`, `team_send_message`, `team_task_*` tools.
 
 ## Usage
 
-```bash
 opencode                          # Launch (caveman mode default)
 @spec-architect                   # Create SPEC.md (SDD)
+@speckit <idea>                   # Full SpecKit SDD from zero to working build (7 steps using /speckit.*)
 @self-healer                      # Auto-fix build/test failures
 @security-auditor                 # Security audit
 @refactor <files>                 # Refactor code

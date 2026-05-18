@@ -720,6 +720,8 @@ phase_devtools() {
     execute_task "comment-checker" "npm install -g @code-yeongyu/comment-checker 2>&1 || true"
     execute_task "ast-grep" "npm install -g @ast-grep/cli 2>&1 || true"
     execute_task "GitHub CLI" "command -v gh && true || { command -v brew && brew install gh; } || { command -v apt && sudo apt install -y gh; } || true"
+    execute_task "spec-kit CLI" "command -v specify && true || command -v uv && uv tool install specify-cli --from git+https://github.com/github/spec-kit.git 2>&1 || pipx install specify-cli 2>&1 || true"
+    execute_task "codegraph" "npm install -g @colbymchenry/codegraph 2>&1 || true"
 
     echo ""
 }
@@ -737,13 +739,21 @@ phase_config() {
     mkdir -p "$conf"
 
     if [[ -d "$repo_dir/config" ]]; then
-        execute_task "Sync local config" "cp -r \"$repo_dir/config/\"* \"$conf/\""
+        execute_task "Sync opencode.json" "cp \"$repo_dir/config/opencode.json\" \"$conf/opencode.json\""
+        execute_task "Sync oh-my-openagent.json" "cp \"$repo_dir/config/oh-my-openagent.json\" \"$conf/oh-my-openagent.json\""
+        execute_task "Sync AGENTS.md" "cp \"$repo_dir/config/AGENTS.md\" \"$conf/AGENTS.md\""
     else
         execute_task "opencode.json" "curl -fsSL \"$conf_url/opencode.json\" -o \"$conf/opencode.json\" 2>&1 || true"
         execute_task "oh-my-openagent.json" "curl -fsSL \"$conf_url/oh-my-openagent.json\" -o \"$conf/oh-my-openagent.json\" 2>&1 || true"
         execute_task "AGENTS.md" "curl -fsSL \"$conf_url/AGENTS.md\" -o \"$conf/AGENTS.md\" 2>&1 || true"
     fi
 
+    # Verify SpecKit agent
+    if grep -q '"speckit"' "$conf/opencode.json" 2>/dev/null; then
+        status "SpecKit agent verified" "SUCCESS"
+    else
+        status "WARNING: SpecKit agent missing from opencode.json - rerun or sync manually" "WARN"
+    fi
     echo ""
 }
 
@@ -971,6 +981,7 @@ main() {
     # Health check
     status "Running health checks..." "INFO"
     execute_task "oh-my-openagent doctor" "bunx oh-my-openagent doctor 2>&1 || true" false true
+    execute_task "codegraph init" "codegraph init -i 2>&1 || true" false true
 
     # Show completion
     show_completion $([[ ${STATE[FAILED_TASKS]} -eq 0 ]] && echo true || echo false)
