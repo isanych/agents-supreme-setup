@@ -119,6 +119,10 @@ codegraph init -i
    - CodeGraph takes PRIORITY OVER grep/glob/Read/Find for any code understanding task
 
 2. If `.codegraph/` does NOT exist:
-   - At start of ANY agent session, ask: "CodeGraph not initialized. Run codegraph init -i to index?"
+   - LOAD the `codegraph` skill: `skill(name="codegraph")`
+   - AUTO-initialize CodeGraph following the skill instructions
+   - Run: `codegraph init -i` to build the knowledge graph index
+   - Verify with `codegraph status`
+   - Only if auto-init fails, ask user for manual setup
 
 3. CodeGraph MCP server is already configured in oh-my-openagent.json - do NOT modify

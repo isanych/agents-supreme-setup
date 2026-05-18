@@ -805,6 +805,17 @@ function Main {
             }
         }
 
+        # ── Sync codegraph skill ─────────────────────────────────────
+        $skillSrc = "$repoDir\config\skills\codegraph\SKILL.md"
+        $skillDst = "$confDir\skills\codegraph\SKILL.md"
+        Invoke-NexusTask -Name "Config: codegraph skill" -Task {
+            if (Test-Path $using:skillSrc) {
+                $null = New-Item -ItemType Directory -Path (Split-Path $using:skillDst -Parent) -Force
+                Copy-Item -LiteralPath $using:skillSrc -Destination $using:skillDst -Force
+            }
+            $true
+        } -Quiet:$Turbo
+
         # ── Verify speckit agent in config ──────────────────────────
         $ocConfig = Get-Content "$confDir\opencode.json" -Raw | ConvertFrom-Json
         $hasSpeckit = $ocConfig.agent.PSObject.Properties.Name -contains 'speckit'

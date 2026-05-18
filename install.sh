@@ -754,6 +754,15 @@ phase_config() {
     else
         status "WARNING: SpecKit agent missing from opencode.json - rerun or sync manually" "WARN"
     fi
+
+    # Sync codegraph skill
+    local skill_src="$repo_dir/config/skills/codegraph/SKILL.md"
+    local skill_dst="$conf/skills/codegraph/SKILL.md"
+    if [[ -f "$skill_src" ]]; then
+        mkdir -p "$(dirname "$skill_dst")"
+        cp "$skill_src" "$skill_dst"
+        status "codegraph skill synced" "SUCCESS"
+    fi
     echo ""
 }
 
