@@ -22,50 +22,6 @@ git clone https://github.com/skeletorflet/opencode-supreme-setup.git && cd openc
 
 ![OpenCode Supreme Setup Banner](https://github.com/skeletorflet/opencode-supreme-setup/blob/master/banner.webp?raw=true)
 
-[![OpenCode](https://img.shields.io/badge/OpenCode-powered-6366f1?style=flat-square)](https://opencode.ai)
-[![GitHub Stars](https://img.shields.io/github/stars/skeletorflet/opencode-supreme-setup?style=flat-square&logo=github)](https://github.com/skeletorflet/opencode-supreme-setup)
-[![CI](https://img.shields.io/github/actions/workflow/status/skeletorflet/opencode-supreme-setup/ci.yml?style=flat-square)](https://github.com/skeletorflet/opencode-supreme-setup/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-
-<div align="center">
-
-[![Stars](https://img.shields.io/github/stars/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=gold)](https://github.com/skeletorflet/opencode-supreme-setup/stargazers)
-[![Forks](https://img.shields.io/github/forks/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=blue)](https://github.com/skeletorflet/opencode-supreme-setup/forks)
-[![Issues](https://img.shields.io/github/issues/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=red)](https://github.com/skeletorflet/opencode-supreme-setup/issues)
-[![PRs](https://img.shields.io/github/issues-pr/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=brightgreen)](https://github.com/skeletorflet/opencode-supreme-setup/pulls)
-[![Contributors](https://img.shields.io/github/contributors/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=purple)](https://github.com/skeletorflet/opencode-supreme-setup/graphs/contributors)
-[![Last Commit](https://img.shields.io/github/last-commit/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=orange)](https://github.com/skeletorflet/opencode-supreme-setup/commits)
-[![Repo Size](https://img.shields.io/github/repo-size/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=teal)](https://github.com/skeletorflet/opencode-supreme-setup)
-[![Commit Activity](https://img.shields.io/github/commit-activity/m/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=cyan)](https://github.com/skeletorflet/opencode-supreme-setup/graphs/commit-activity)
-[![Open Issues](https://img.shields.io/github/issues-raw/skeletorflet/opencode-supreme-setup?style=for-the-badge&logo=github&color=critical)](https://github.com/skeletorflet/opencode-supreme-setup/issues)
-
-</div>
-
-<details>
-<summary><b>📊 Star History & Activity</b></summary>
-<br>
-
-<a href="https://star-history.com/#skeletorflet/opencode-supreme-setup&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date" width="100%" />
-  </picture>
-</a>
-
-<br><br>
-
-<a href="https://next.ossinsight.io/widgets/official/compose-last-28-days-stats?repo_id=938864240" target="_blank">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://next.ossinsight.io/widgets/official/compose-last-28-days-stats/thumbnail.png?repo_id=938864240&image_size=auto&color_scheme=dark" width="655" height="auto" />
-    <source media="(prefers-color-scheme: light)" srcset="https://next.ossinsight.io/widgets/official/compose-last-28-days-stats/thumbnail.png?repo_id=938864240&image_size=auto&color_scheme=light" width="655" height="auto" />
-    <img alt="Last 28 days" src="https://next.ossinsight.io/widgets/official/compose-last-28-days-stats/thumbnail.png?repo_id=938864240&image_size=auto&color_scheme=light" width="655" height="auto" />
-  </picture>
-</a>
-
-</details>
-
-
 ---
 
 ## What You Get
@@ -317,5 +273,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). PRs welcome!
 MIT
 
 ---
+
+
+<a href="https://star-history.com/#skeletorflet/opencode-supreme-setup&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date" width="100%" />
+  </picture>
+</a>
 
 <p align="center"><strong>Star the repo</strong> if you found this useful ⭐</p>
