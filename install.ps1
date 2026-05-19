@@ -1,4 +1,4 @@
-﻿# OpenCode Supreme Setup
+# OpenCode Supreme Setup
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
 
 param(
@@ -16,10 +16,9 @@ $script:failed = 0
 function Show-Banner {
     Clear-Host
     Write-Host "=================================================================" -ForegroundColor DarkCyan
-    Write-Host "   O P E N C O D E   S U P R E M E   S E T U P" -ForegroundColor Cyan -NoNewline
+    Write-Host "            O P E N C O D E   S U P R E M E   S E T U P          " -ForegroundColor Cyan -NoNewline
     Write-Host "=================================================================" -ForegroundColor DarkCyan
     Write-Host "  Repo: https://github.com/skeletorflet/opencode-supreme-setup" -ForegroundColor DarkGray
-    Write-Host "  Est. Time: 1-2 minutes" -ForegroundColor DarkGray
     Write-Host "=================================================================" -ForegroundColor DarkCyan
     Write-Host ""
 }
@@ -41,6 +40,7 @@ function Invoke-Task {
         if ($alreadyDone) {
             Write-Host "[SKIP]" -ForegroundColor DarkGray
             Write-Host "         -> $SkipReason" -ForegroundColor DarkGray
+            $script:completed++
             return
         }
     }

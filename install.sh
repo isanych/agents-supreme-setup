@@ -20,7 +20,6 @@ show_banner() {
     echo -e "${CYAN}   O P E N C O D E   S U P R E M E   S E T U P${NC}"
     echo -e "${CYAN}=================================================================${NC}"
     echo -e "${DARK}  Repo: https://github.com/skeletorflet/opencode-supreme-setup${NC}"
-    echo -e "${DARK}  Est. Time: 1-2 minutes${NC}"
     echo -e "${CYAN}=================================================================${NC}"
 }
 
