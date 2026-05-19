@@ -25,6 +25,12 @@ PASSED=0
 FAILED=0
 RESULTS=()
 
+GREEN='\033[32m'
+RED='\033[31m'
+YELLOW='\033[33m'
+CYAN='\033[36m'
+DARK='\033[90m'
+NC='\033[0m'
 # ── Helpers ──────────────────────────────────────────────────────────────
 
 pass() { local cat="$1" test="$2"; PASSED=$((PASSED + 1)); [[ "$FORMAT" == "text" ]] && echo -e "${GREEN}[PASS]${NC} $test"; RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"pass\",\"detail\":\"\"}"); }
