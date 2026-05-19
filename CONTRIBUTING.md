@@ -14,7 +14,7 @@ Thanks for wanting to improve OpenCode Supreme Setup!
    Instructions...
    ```
 2. Add to `config/skills.txt`: `echo <name> >> config/skills.txt`
-3. Validate: `npx opencode-skill-audit` — checks frontmatter, description length, directory match
+3. Validate: `bash scripts/skill-audit.sh --check` — checks frontmatter, description length, directory match
 4. Rebuild skills index: `ls -d config/skills/*/ | xargs -I{} basename {} > config/skills.txt`
 5. Submit PR
 
@@ -24,20 +24,20 @@ Thanks for wanting to improve OpenCode Supreme Setup!
 - Body is markdown with practical instructions
 
 ### Skill Audit
-Skills are validated by `opencode-skill-audit` (runs automatically in CI):
+Skills are validated by `scripts/skill-audit.sh` (runs automatically in CI):
 - Frontmatter `name` matches directory name
 - `description` ≥ 20 characters with trigger keywords front-loaded
 - Body is valid markdown with practical instructions
 - No duplicate names across built-in and marketplace skills
 
-Run locally: `npx opencode-skill-audit`
+Run locally: `bash scripts/skill-audit.sh --check`
 
 ### Batch Adding Skills
 For bulk additions (e.g., importing from a skill registry):
 
 1. Add skill directories under `config/skills/<name>/` each with `SKILL.md`
 2. Regenerate index: `ls -d config/skills/*/ | xargs -I{} basename {} > config/skills.txt`
-3. Run audit: `npx opencode-skill-audit`
+3. Run audit: `bash scripts/skill-audit.sh --check`
 4. Update the skills categories table in `README.md` if adding a new category
 5. Commit all new skills and the updated `skills.txt`
 ## Adding a Plugin

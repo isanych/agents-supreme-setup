@@ -62,15 +62,7 @@ $NpmPackages = @(
   "ocwatch",
   "openskills",
   "@code-yeongyu/comment-checker",
-  "@ast-grep/cli",
-  "agentsys",
-  "firecrawl-cli",
-  "opencode-wakatime",
-  "opencode-ayu-theme",
-  "lavi",
-  "opencode-moonlight-theme",
-  "opencode-ai-poimandres-theme",
-  "agentation-mcp"
+  "@ast-grep/cli"
 )
 
 # ── Header ────────────────────────────────────────────────────────────────────
