@@ -1,213 +1,145 @@
 #!/usr/bin/env bash
-# OpenCode Supreme Setup — Full Installer
+# OpenCode Supreme Setup — Turbo Installer v3
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
 #
-# Installs everything: prerequisites → runtime → orchestrator → plugins → skills → devtools → config → health checks
-# Estimated time: 3-5 minutes depending on network speed.
+# Simetrico con install.ps1 — 10 pasos, batching NPM, UI alineada.
 
 set -o pipefail
-
+CURRENT=0
 COMPLETED=0
 FAILED=0
-TOTAL=0
 START_TIME=$(date +%s)
 
-step_running() { echo -ne "[$COMPLETED/$TOTAL]  ..  $1... "; }
-step_ok()      { echo -e "\r[$COMPLETED/$TOTAL]  OK  $1"; }
-step_fail()    { echo -e "\r[$COMPLETED/$TOTAL]  FAIL  $1"; [ -n "$2" ] && echo "       $2"; }
-step_skip()    { echo -e "\r[$COMPLETED/$TOTAL]  SKIP  $1 — $2"; }
-step_info()    { echo "  ..  $1"; }
+GREEN='\033[32m'
+RED='\033[31m'
+YELLOW='\033[33m'
+CYAN='\033[36m'
+DARK='\033[90m'
+NC='\033[0m'
 
-run_step() {
-    local name="$1" cmd="$2" skip_msg="$3" check_cmd="$4"
-    TOTAL=$((TOTAL + 1))
+show_banner() {
+    echo -e "${CYAN}=================================================================${NC}"
+    echo -e "${CYAN}   O P E N C O D E   S U P R E M E   S E T U P${NC}${DARK}   Turbo Installer${NC}"
+    echo -e "${CYAN}=================================================================${NC}"
+    echo -e "${DARK}  Repo: https://github.com/skeletorflet/opencode-supreme-setup${NC}"
+    echo -e "${DARK}  Est. Time: 1-2 minutes | Optimized Batching Enabled${NC}"
+    echo -e "${CYAN}=================================================================${NC}"
+}
 
-    if [ -n "$skip_msg" ] && eval "$check_cmd" &>/dev/null; then
-        step_skip "$name" "$skip_msg"
-        COMPLETED=$((COMPLETED + 1))
-        return 0
+invoke_task() {
+    local name="$1" cmd="$2" check_cmd="$3" skip_msg="$4"
+    CURRENT=$((CURRENT + 1))
+    local padded
+    padded=$(printf " %-45s" "$name")
+    printf "[%2d/10]%s " "$CURRENT" "$padded"
+
+    if [ -n "$check_cmd" ]; then
+        if eval "$check_cmd" &>/dev/null; then
+            echo -e "${DARK}[SKIP]${NC}"
+            echo -e "         ${DARK}-> $skip_msg${NC}"
+            COMPLETED=$((COMPLETED + 1))
+            return 0
+        fi
     fi
 
-    step_running "$name"
     if eval "$cmd" 2>/dev/null; then
         COMPLETED=$((COMPLETED + 1))
-        step_ok "$name"
+        echo -e "${GREEN}[ OK ]${NC}"
     else
         FAILED=$((FAILED + 1))
-        step_fail "$name"
-        case "$name" in *Critical*) return 1 ;; esac
+        echo -e "${RED}[FAIL]${NC}"
+        case "$name" in *Prerequisites*) return 1 ;; esac
     fi
     return 0
 }
 
-check_installed() {
-    local msg="$1"; shift
-    if "$@" &>/dev/null; then echo "$msg"; return 0; fi; return 1
-}
-
 # ═══════════════════════════════════════════════════════════════════════════════
-step_info "OpenCode Supreme Setup — Full Installation"
-step_info "Estimated time: 3-5 minutes"
+show_banner
 echo ""
-echo "  Press ENTER to start or Ctrl+C to cancel..."
+echo -e "  ${YELLOW}Press ENTER to start or Ctrl+C to cancel...${NC}"
 read -r </dev/tty 2>/dev/null || true
-# ═══════════════════════════════════════════════════════════════════════════════
+echo ""
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 
 # ── 1. Prerequisites ────────────────────────────────────────────────────────
-step_info "Prerequisites"
+invoke_task "Prerequisites (Node.js & Bash)" \
+    'node_ver=$(node --version 2>/dev/null); if ! echo "$node_ver" | grep -qE "v(1[89]|[2-9][0-9])"; then false; fi; if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ]; then false; fi'
 
-if command -v node &>/dev/null && node --version | grep -qE 'v(1[89]|[2-9][0-9])'; then
-    run_step "Node.js 18+" "true" "already installed" "true"
-else
-    run_step "Node.js 18+" "false" "" ""
-fi
+# ── 2. Mass NPM Installation ────────────────────────────────────────────────
+invoke_task "Mass NPM Ecosystem (Core & Plugins)" \
+    'npm install -g opencode-ai@latest bun openskills opencode-snippets opencode-snip opencode-notify opencode-mem opencode-quota opencode-background-agents opencode-worktree opencode-dynamic-context-pruning opencode-smart-title ocwatch "superpowers@git+https://github.com/obra/superpowers.git" supermemory @code-yeongyu/comment-checker @ast-grep/cli @colbymchenry/codegraph 2>&1 | tail -1'
 
-if [[ ${BASH_VERSINFO[0]} -ge 4 ]]; then
-    run_step "Bash 4+" "true" "already installed" "true"
-else
-    run_step "Bash 4+" "false" "" ""
-fi
+# ── 3. Spec-kit CLI ─────────────────────────────────────────────────────────
+invoke_task "Spec-kit CLI (spec-driven dev)" \
+    'if command -v uv &>/dev/null; then uv tool install specify-cli --from git+https://github.com/github/spec-kit.git 2>&1 | tail -1; else npm install -g specify-cli 2>&1 | tail -1; fi' \
+    'command -v specify' \
+    "already installed"
 
-# ── 2. Runtime Environment ───────────────────────────────────────────────────
-step_info "Runtime Environment"
+# ── 4. oh-my-openagent ──────────────────────────────────────────────────────
+invoke_task "oh-my-openagent (Bun runtime)" \
+    'bunx oh-my-openagent install --no-tui --skip-auth 2>&1 | tail -1'
 
-run_step "OpenCode CLI" "npm install -g opencode-ai@latest" \
-    "already installed" "command -v opencode"
-run_step "Bun runtime" "npm install -g bun" \
-    "already installed" "command -v bun"
-run_step "openskills CLI" "npm install -g openskills" \
-    "already installed" "command -v openskills"
+# ── 5. GitHub CLI ───────────────────────────────────────────────────────────
+invoke_task "GitHub CLI" \
+    'if command -v brew &>/dev/null; then brew install gh 2>&1 | tail -1; elif command -v apt &>/dev/null; then sudo apt install -y gh 2>&1 | tail -1; else command -v gh; fi' \
+    'command -v gh' \
+    "already installed"
 
-# ── 3. oh-my-openagent ──────────────────────────────────────────────────────
-step_info "oh-my-openagent Orchestrator"
+# ── 6. OpenSkills Collection ────────────────────────────────────────────────
+invoke_task "OpenSkills Repositories" \
+    'for repo in anthropics/skills mattpocock/skills JuliusBrussee/caveman safishamsi/graphify nexu-io/open-design; do npx openskills install "$repo" -y 2>&1 | tail -1; done'
 
-run_step "oh-my-openagent" "bunx oh-my-openagent install --no-tui --skip-auth 2>&1 || bunx oh-my-openagent install --no-tui --claude=no --gemini=no --copilot=no --opencode-go=yes --skip-auth 2>&1"
+# ── 7. YAML Fix ─────────────────────────────────────────────────────────────
+invoke_task "YAML Patch (open-design-landing)" \
+    'skill_path="$REPO_DIR/.claude/skills/open-design-landing/SKILL.md"; if [ -f "$skill_path" ] && grep -q "description: Provider for" "$skill_path" 2>/dev/null; then sed -i "s/description: Provider for \`image_strategy: generate\`/description: '\''Provider for \`image_strategy: generate\`'\''/" "$skill_path"; fi'
 
-# ── 4. Plugins (13) ──────────────────────────────────────────────────────────
-step_info "Plugins"
+# ── 8. Config Sync ──────────────────────────────────────────────────────────
+invoke_task "Configurations Sync" \
+    'conf_dir="$HOME/.config/opencode"; mkdir -p "$conf_dir"; if [ -d "$REPO_DIR/config" ]; then cp "$REPO_DIR/config/opencode.json" "$conf_dir/opencode.json" 2>/dev/null; cp "$REPO_DIR/config/oh-my-openagent.json" "$conf_dir/oh-my-openagent.json" 2>/dev/null; cp "$REPO_DIR/config/AGENTS.md" "$conf_dir/AGENTS.md" 2>/dev/null; sk_src="$REPO_DIR/config/skills/codegraph/SKILL.md"; if [ -f "$sk_src" ]; then mkdir -p "$conf_dir/skills/codegraph"; cp "$sk_src" "$conf_dir/skills/codegraph/SKILL.md"; fi; else remote="https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"; curl -fsSL "$remote/config/opencode.json" -o "$conf_dir/opencode.json"; curl -fsSL "$remote/config/oh-my-openagent.json" -o "$conf_dir/oh-my-openagent.json"; curl -fsSL "$remote/config/AGENTS.md" -o "$conf_dir/AGENTS.md"; fi'
 
-PLUGINS=(
-    "opencode-snippets" "opencode-snip" "opencode-notify" "opencode-mem"
-    "opencode-quota" "opencode-background-agents" "opencode-worktree"
-    "opencode-dynamic-context-pruning" "opencode-smart-title" "ocwatch"
-)
-for pkg in "${PLUGINS[@]}"; do
-    run_step "$pkg" "npm install -g $pkg"
-done
-run_step "superpowers" "npm install -g superpowers@git+https://github.com/obra/superpowers.git"
-run_step "supermemory" "npm install -g supermemory"
+# ── 9. SpecKit Agent Injection ──────────────────────────────────────────────
+invoke_task "SpecKit Agent Injection" \
+    'conf_dir="$HOME/.config/opencode"; tmp=$(mktemp); python3 -c "
+import json, sys
+with open(\"$conf_dir/opencode.json\") as f: cfg = json.load(f)
+agents = cfg.get(\"agent\", {})
+if \"speckit\" not in agents:
+    agents[\"speckit\"] = {
+        \"mode\": \"primary\",
+        \"description\": \"SpecKit Agent — Spec-Driven Development end-to-end\",
+        \"model\": \"opencode-go/deepseek-v4-flash\",
+        \"prompt\": \"You are the SpecKit Agent. Execute the full 7-step SDD workflow: constitution, specify, clarify, plan, validate, tasks, implement. Always use /speckit.* commands. Never skip steps.\"
+    }
+    cfg[\"agent\"] = agents
+    with open(\"$conf_dir/opencode.json\", \"w\") as f: json.dump(cfg, f, indent=2)
+    print(\"injected\")
+else:
+    print(\"present\")
+" 2>/dev/null' \
+    'grep -q '"speckit"' "$HOME/.config/opencode/opencode.json" 2>/dev/null' \
+    "agent already present in config"
 
-# ── 5. OpenSkills Collection ─────────────────────────────────────────────────
-step_info "Skills"
-
-run_step "anthropics/skills" "npx openskills install anthropics/skills -y 2>&1 || true"
-run_step "mattpocock/skills" "npx openskills install mattpocock/skills -y 2>&1 || true"
-run_step "JuliusBrussee/caveman" "npx openskills install JuliusBrussee/caveman -y 2>&1 || true"
-run_step "safishamsi/graphify" "npx openskills install safishamsi/graphify -y 2>&1 || true"
-run_step "nexu-io/open-design" "npx openskills install nexu-io/open-design -y 2>&1 || true"
-
-# ── 6. Developer Tools ───────────────────────────────────────────────────────
-step_info "Developer Tools"
-
-run_step "comment-checker" "npm install -g @code-yeongyu/comment-checker" \
-    "already installed" "command -v comment-checker"
-run_step "ast-grep" "npm install -g @ast-grep/cli" \
-    "already installed" "command -v ast-grep"
-run_step "GitHub CLI" "command -v gh && true || command -v brew && brew install gh || command -v apt && sudo apt install -y gh || true" \
-    "already installed" "command -v gh"
-run_step "spec-kit CLI" "command -v specify && true || command -v uv && uv tool install specify-cli --from git+https://github.com/github/spec-kit.git 2>&1 || pipx install specify-cli 2>&1 || npm install -g specify-cli 2>&1 || true" \
-    "already installed" "command -v specify"
-run_step "codegraph" "npm install -g @colbymchenry/codegraph" \
-    "already installed" "command -v codegraph"
-
-# ── 7. YAML Fix ──────────────────────────────────────────────────────────────
-step_info "Post-install patches"
-
-SKILL_FIX=".claude/skills/open-design-landing/SKILL.md"
-if [ -f "$SKILL_FIX" ]; then
-    if grep -q 'description: Provider for' "$SKILL_FIX" 2>/dev/null; then
-        sed -i "s/description: Provider for \`image_strategy: generate\`/description: 'Provider for \`image_strategy: generate\`'/" "$SKILL_FIX"
-        run_step "YAML fix (open-design-landing)" "true" "patched" "true"
-    else
-        run_step "YAML fix (open-design-landing)" "true" "already clean" "true"
-    fi
-else
-    run_step "YAML fix (open-design-landing)" "true" "file not found" "true"
-fi
-
-# ── 8. Config Sync ───────────────────────────────────────────────────────────
-step_info "Configuration Sync"
-
-CONF_DIR="$HOME/.config/opencode"
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
-REMOTE_URL="https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"
-
-mkdir -p "$CONF_DIR"
-
-CONFIG_FILES=(
-    "config/opencode.json:opencode.json"
-    "config/oh-my-openagent.json:oh-my-openagent.json"
-    "config/AGENTS.md:AGENTS.md"
-)
-
-if [ -d "$REPO_DIR/config" ]; then
-    for entry in "${CONFIG_FILES[@]}"; do
-        src="${entry%%:*}"
-        dst="${entry##*:}"
-        cp "$REPO_DIR/$src" "$CONF_DIR/$dst"
-        run_step "Config: $dst" "true" "synced" "true"
-    done
-    # codegraph skill
-    SKILL_SRC="$REPO_DIR/config/skills/codegraph/SKILL.md"
-    SKILL_DST="$CONF_DIR/skills/codegraph/SKILL.md"
-    if [ -f "$SKILL_SRC" ]; then
-        mkdir -p "$(dirname "$SKILL_DST")"
-        cp "$SKILL_SRC" "$SKILL_DST"
-        run_step "Config: codegraph skill" "true" "synced" "true"
-    fi
-else
-    for entry in "${CONFIG_FILES[@]}"; do
-        src="${entry%%:*}"
-        dst="${entry##*:}"
-        curl -fsSL "$REMOTE_URL/$src" -o "$CONF_DIR/$dst" 2>/dev/null
-        run_step "Config: $dst" "true" "downloaded" "true"
-    done
-fi
-
-# ── 9. SpecKit Agent Injection ───────────────────────────────────────────────
-step_info "SpecKit Agent"
-
-if grep -q '"speckit"' "$CONF_DIR/opencode.json" 2>/dev/null; then
-    run_step "SpecKit agent" "true" "already present" "true"
-else
-    step_info "SpecKit agent not found — manual injection needed"
-    run_step "SpecKit agent" "true" "run 'opencode setup --sync' to add" "true"
-fi
-
-# ── 10. CodeGraph Init ───────────────────────────────────────────────────────
-step_info "CodeGraph"
-
-run_step "codegraph init" "command -v codegraph && codegraph init -i 2>&1 || true" \
-    "codegraph not available" "false"
-
-# ── 11. Health Check ─────────────────────────────────────────────────────────
-step_info "Health Check"
-
-run_step "oh-my-openagent doctor" "bunx oh-my-openagent doctor 2>&1 || true"
+# ── 10. Initialization & Health ─────────────────────────────────────────────
+invoke_task "CodeGraph Init & Health Check" \
+    'command -v codegraph &>/dev/null && codegraph init -i 2>&1 | tail -1; bunx oh-my-openagent doctor 2>&1 | tail -1'
 
 # ═══════════════════════════════════════════════════════════════════════════════
 DURATION=$(( $(date +%s) - START_TIME ))
 echo ""
+echo -e "${CYAN}=================================================================${NC}"
 
 if [ "$FAILED" -eq 0 ]; then
-    echo -e "\033[32m  Installation complete! ($((DURATION / 60))m $((DURATION % 60))s)\033[0m"
+    echo -e "${GREEN}  [+] INSTALLATION COMPLETE${NC}${DARK} ($((DURATION / 60))m $((DURATION % 60))s)${NC}"
+    echo -e "${DARK}      Tasks: $COMPLETED OK, $FAILED failed${NC}"
 else
-    echo -e "\033[33m  Installation finished with $FAILED failures\033[0m"
+    echo -e "${YELLOW}  [!] INSTALLATION FINISHED WITH ERRORS${NC}${DARK} ($((DURATION / 60))m $((DURATION % 60))s)${NC}"
+    echo -e "${RED}      Tasks: $COMPLETED OK, $FAILED failed${NC}"
+    echo -e "${DARK}      Please review the failing steps above.${NC}"
 fi
-echo "  Tasks: $COMPLETED OK, $FAILED failed"
-echo ""
-echo -e "\033[36m  Quick start:\033[0m"
-echo "    opencode                  Launch OpenCode (caveman mode default)"
-echo "    opencode auth login       Authenticate your account"
-echo "    ocwatch                   Open visual dashboard"
-echo "  Repo: https://github.com/skeletorflet/opencode-supreme-setup"
+echo -e "${CYAN}=================================================================${NC}"
+echo -e "${CYAN}  Quick start:${NC}"
+echo -e "    ${DARK}>${NC} opencode                  ${DARK}(Launch in caveman mode)${NC}"
+echo -e "    ${DARK}>${NC} opencode auth login       ${DARK}(Authenticate account)${NC}"
+echo -e "    ${DARK}>${NC} ocwatch                   ${DARK}(Open visual dashboard)${NC}"
+echo -e "${CYAN}=================================================================${NC}"

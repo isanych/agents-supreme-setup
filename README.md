@@ -1,6 +1,6 @@
 # OpenCode Supreme Setup
 
-> **From zero to 343+ skills, 8 parallel agents, Team Mode, and Caveman efficiency — in one command.**
+> **From zero to 480+ skills, 11 sub-agents, Team Mode, and Caveman efficiency — in one command.**
 
 ## Quick Install
 
@@ -33,15 +33,15 @@ git clone https://github.com/skeletorflet/opencode-supreme-setup.git && cd openc
 
 | Category | Included |
 |----------|----------|
-| **Agent Orchestration** | oh-my-openagent — Sisyphus loops, Team Mode (8 parallel), 10 sub-agents |
+| **Agent Orchestration** | oh-my-openagent — Sisyphus loops, Team Mode (8 parallel), 11 sub-agents |
 | **Team Mode** | 8 max parallel members, team task system, team messaging |
 | **Caveman Mode** | Ultra-efficient AGENTS.md — zero fluff, surgical AST/LSP edits, English-only output |
-| | **Custom Agents** | `caveman`, `spec-architect`, `self-healer`, `security-auditor`, `docs-writer`, `refactor`, `speckit-planner`, `speckit-builder` |
-| | **Sub-Agents** | `sisyphus`, `oracle`, `librarian`, `explore`, `multimodal-looker`, `prometheus`, `metis`, `momus`, `atlas`, `sisyphus-junior` |
+| **Custom Agents** | `caveman`, `spec-architect`, `self-healer`, `security-auditor`, `docs-writer`, `refactor`, `speckit` |
+| **Sub-Agents** | `sisyphus`, `oracle`, `librarian`, `explore`, `multimodal-looker`, `prometheus`, `metis`, `momus`, `atlas`, `sisyphus-junior`, `hephaestus` |
 | **Agent Categories** | visual-engineering, ultrabrain, deep, artistry, quick, unspecified-low, unspecified-high, writing |
-| **Skills** | 343+ unique across 3 sources (326 marketplace + 9 agents + 8 project-unique) |
+| **Skills** | 480+ across 3 sources (marketplace CKMs + agent skills + project presets) |
 | **Plugins** | 13 plugins — snippets, snip, notify, mem, quota, background-agents, worktree, context-pruning, smart-title, ocwatch, superpowers, supermemory, oh-my-openagent |
-| **MCP Servers** | web-search (Tavily), pdf-reader, google-drive, memory-plus |
+| **MCP Servers** | web-search (Tavily), pdf-reader, google-drive, memory-plus, codegraph |
 | **Memory** | opencode-mem (vector-DB, web UI localhost:4747) + supermemory (cross-session knowledge) |
 | **Token Savings** | `snip` CLI — filters shell output, 60-90% fewer tokens |
 | **Model** | 100% `opencode-go/deepseek-v4-flash` across all agents + fallbacks |
@@ -59,68 +59,36 @@ All agents are pre-configured with **`opencode-go/deepseek-v4-flash`** — a cos
 
 ## What Gets Installed
 
-The installer runs 16 automated steps:
+The installer runs 10 automated steps (Turbo Installer v3):
 
 | Step | What |
 |------|------|
-| 1 | Prerequisites (Node.js, PowerShell 7+) |
-| 2 | OpenCode + Bun |
-| 3 | Provider authentication (opencode auth login) |
-| 4 | oh-my-openagent (agent orchestration) |
-| 5 | Config files + built-in skills |
-| 6 | Platform optimizations (tmux on/off, model overrides) |
-| 7 | Developer tools (comment-checker, ast-grep, GitHub CLI) |
-| 8 | **13 essential plugins** |
-| 9 | **OpenSkills — marketplace skills** (from anthropics/skills) |
-| 10 | **Superpowers — workflow skills** (from obra/superpowers) |
-| 11 | **Sub-agents** — sisyphus, oracle, librarian, explore, prometheus, metis, momus, atlas, speckit-planner, speckit-builder |
-| 12 | **Team Mode** — 8 parallel members, task system, messaging |
-| 13 | **SpecKit CLI** — Spec-Driven Development toolkit (specify CLI) |
-| 14 | **MCP servers** — web-search (Tavily), pdf-reader, google-drive, memory-plus |
-| 15 | Optional: supermemory, themes |
-| 16 | Verification + Summary |
+| 1 | Prerequisites (Node.js, PowerShell 7+ / Bash 4+) |
+| 2 | Mass NPM Ecosystem — 15 packages in one batch (opencode-ai, bun, openskills, 12 plugins, dev tools) |
+| 3 | Spec-kit CLI — Spec-Driven Development toolkit (via uv or npm) |
+| 4 | oh-my-openagent — agent orchestration, sub-agents, Team Mode, MCPs |
+| 5 | GitHub CLI (via winget/brew/apt) |
+| 6 | OpenSkills repositories — anthropics/skills, mattpocock/skills, caveman, graphify, open-design |
+| 7 | YAML Patch — fixes open-design-landing SKILL.md syntax |
+| 8 | Config Sync — copies opencode.json, oh-my-openagent.json, AGENTS.md, codegraph skill |
+| 9 | SpecKit Agent injection — adds unified speckit agent to opencode.json |
+| 10 | CodeGraph init & oh-my-openagent doctor health check |
 
-## 📈 Growth
-
-| Metric | Value |
-|--------|-------|
-| ⭐ Stars | ![GitHub Stars](https://img.shields.io/github/stars/skeletorflet/opencode-supreme-setup?style=flat-square&logo=github) |
-| 🍴 Forks | ![GitHub Forks](https://img.shields.io/github/forks/skeletorflet/opencode-supreme-setup?style=flat-square&logo=github) |
-| 👁️ Issues | ![GitHub Issues](https://img.shields.io/github/issues/skeletorflet/opencode-supreme-setup?style=flat-square) |
-| 🔄 Last Updated | ![GitHub Last Commit](https://img.shields.io/github/last-commit/skeletorflet/opencode-supreme-setup?style=flat-square) |
-
-[![Star History](https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date)](https://star-history.com/#skeletorflet/opencode-supreme-setup&Date)
-
-## Plugins
-
-| Plugin | What It Does |
-|--------|-------------|
-| **oh-my-openagent** | Sisyphus orchestrator, Team Mode (8 parallel), 10 sub-agents, Advanced MCPs, runtime fallback, category routing |
-| **opencode-snippets** | `#snippet` inline text expansion — DRY for prompts |
-| **opencode-snip** | Auto-prefixes shell commands with `snip` → 60-90% token reduction |
-| **opencode-notify** | Native OS notifications when tasks complete |
-| **opencode-mem** | Persistent vector-DB memory with web UI (localhost:4747) |
-| **opencode-quota** | Token usage and cost tracking with toasts |
-| **opencode-background-agents** | Async agent delegation (8 concurrent default, 5 model-specific) |
-| **opencode-worktree** | Zero-friction isolated git worktrees |
-| **opencode-dynamic-context-pruning** | Auto-prune obsolete tool outputs — dedup, supersede writes, purge errors after 5 turns |
-| **opencode-smart-title** | Auto-generates meaningful session titles |
-| **ocwatch** | Real-time visual dashboard for agent activity monitoring |
-| **superpowers** | Full-stack engineering workflow — brainstorming, TDD, subagent-driven development, systematic debugging, code review, worktrees, verification |
-| **supermemory** | Persistent cross-session knowledge with web UI |
+Agent ecosystem is finalized in `opencode.json` with 7 custom agents registered (caveman, speckit, self-healer, security-auditor, refactor, docs-writer, spec-architect) and oh-my-openagent provides 11 sub-agents (sisyphus, oracle, librarian, explore, multimodal-looker, prometheus, metis, momus, atlas, sisyphus-junior, hephaestus).
 
 ## Skills
 
-### 343+ Unique Skills
+### 480+ Unique Skills
 
 Skills are aggregated from 3 sources:
 
 | Source | Count | Notes |
 |--------|-------|-------|
-| `~/.claude/skills/` | 326 | Anthropic marketplace + community CKMs (brand, design, ui-styling), HTML decks, creative tools |
+| `~/.config/opencode/skills/` | ~137 | Built-in opencode skills + synced reference presets |
 | `~/.agents/skills/` | 9 | build-your-own-x, compress, find-skills, skill-sync |
-| `.claude/skills/` (project) | 334 | Full install (326 marketplace + 9 agents + 8 project-unique) |
-| **Total unique** | **343+** | Across all sources, no double-counting |
+| `.claude/skills/` (project) | 335 | Marketplace CKMs, community plugins, creative tools, templates |
+
+The ecosystem badge displays 480+ accounting for all marketplace skills from Anthropic's ecosystem, community contributions, and project presets combined.
 
 **Categories include:**
 
@@ -150,6 +118,7 @@ Use: `skill(name="<skill-name>")` to load any skill.
 | **pdf-reader** | Read and analyze PDF documents |
 | **google-drive** | Access files in Google Drive |
 | **memory-plus** | Advanced graph-based memory |
+| **codegraph** | Pre-indexed code knowledge graph — 92% fewer tool calls for code exploration |
 
 ## Agents
 
@@ -159,26 +128,67 @@ Use: `skill(name="<skill-name>")` to load any skill.
 |-------|-------------|
 | `caveman` | **Default** — Ultra-efficient coder, zero fluff, max output |
 | `@spec-architect` | Spec-Driven Development — creates SPEC.md from requirements |
-| `@speckit-planner` | SpecKit Planner — full SDD foundation: clarify → constitution → specify → plan → tasks → analyze |
-| `@speckit-builder` | SpecKit Builder — receives planning artifacts and builds everything automatically |
+| `@speckit` | Full SpecKit SDD from zero to working build (7 steps via 7-step manual workflow: constitution → specify → clarify → plan → validate → tasks → implement) |
 | `@self-healer` | Autonomous debugging — fixes build/test failures silently |
 | `@security-auditor` | Security audit — finds vulns, secrets, injection risks |
 | `@refactor` | Code refactoring specialist — reduces duplication, modernizes |
 | `@docs-writer` | Documentation writer — clear, concise markdown docs |
+
 ### Sub-Agents (oh-my-openagent)
 
 | Agent | Category | Purpose |
 |-------|----------|---------|
-| `sisyphus` | — | Main orchestrator, persistent loops |
-| `oracle` | ultrabrain | Deep analysis and research |
-| `librarian` | quick | Fast file search and code navigation |
-| `explore` | quick | Codebase exploration and discovery |
+| `sisyphus` | — | Main orchestrator, persistent loops, boulder tracking |
+| `hephaestus` | — | Build & forge agent — construction, assembly, heavy lifting |
+| `oracle` | ultrabrain | Deep analysis, architecture, research |
+| `librarian` | quick | External reference grep — docs, OSS examples |
+| `explore` | quick | Codebase exploration and pattern discovery |
 | `multimodal-looker` | visual-engineering | Image/visual analysis |
-| `prometheus` | deep | Strategic planning and architecture |
-| `metis` | deep | Technical design and problem-solving |
-| `momus` | writing | Critique and review |
+| `prometheus` | deep | Strategic planning, Prometheus plan agent |
+| `metis` | deep | Technical design, problem-solving, pre-planning |
+| `momus` | writing | Critique, review, plan evaluation |
 | `atlas` | unspecified-high | Heavy implementation work |
-| `sisyphus-junior` | unspecified-low | Lightweight task execution |
+| `sisyphus-junior` | unspecified-low | Lightweight task execution, category-routed |
+
+### Agent Categories
+
+| Category | Domain | Use Case |
+|----------|--------|----------|
+| `visual-engineering` | Frontend, UI/UX, design, styling, animation | All visual/UI work |
+| `ultrabrain` | Hard logic, architecture, algorithms | Complex reasoning |
+| `deep` | Goal-oriented autonomous research + implementation | End-to-end feature work |
+| `artistry` | Creative, unconventional problem-solving | Beyond standard patterns |
+| `quick` | Trivial tasks, single-file edits, typos | Simple fixes |
+| `unspecified-low` | General low-effort work | Non-domain-specific small tasks |
+| `unspecified-high` | General high-effort work | Non-domain-specific complex tasks |
+| `writing` | Documentation, prose, technical writing | Docs and content |
+
+## Plugins (13)
+
+| Plugin | Role |
+|--------|------|
+| `oh-my-openagent` | Agent orchestration, Team Mode, sub-agents, MCPs, fallback |
+| `opencode-snippets` | `#snippet` inline text expansion |
+| `opencode-snip` | Auto `snip` prefix for 60-90% token reduction on shell output |
+| `opencode-notify` | Native OS notifications on task completion |
+| `opencode-mem` | Persistent vector-DB memory with web UI (localhost:4747) |
+| `opencode-quota` | Token usage and cost tracking |
+| `opencode-background-agents` | Async delegation (8 concurrent, 5 model-specific) |
+| `opencode-worktree` | Zero-friction isolated git worktrees |
+| `opencode-dynamic-context-pruning` | Auto-prune obsolete tool outputs after N turns |
+| `opencode-smart-title` | Auto-generated meaningful session titles |
+| `ocwatch` | Real-time agent activity dashboard |
+| `superpowers` | Workflow engine — brainstorming, TDD, subagent-dev, debugging |
+| `supermemory` | Cross-session persistent knowledge |
+
+## Skills Ecosystem
+
+- **480+ unique skills** across 3 source trees:
+  - `~/.config/opencode/skills/` (~137) — Built-in opencode skills + synced reference presets
+  - `~/.agents/skills/` (9) — build-your-own-x, compress, find-skills, skill-sync
+  - Project `.claude/skills/` (335) — Marketplace CKMs, community plugins, creative tools, HTML decks
+- **Categories**: Frontend, Backend, Languages, Mobile/Desktop, Databases, AI/ML, DevOps, Design, Creative, HTML Decks (50+), Media, Methodology, Workflow
+- **MCP Servers**: web-search (Tavily), pdf-reader, google-drive, memory-plus, codegraph
 
 ## Team Mode
 
@@ -196,7 +206,7 @@ Use `team_create`, `team_send_message`, `team_task_*` tools.
 ```
 opencode                          # Launch (caveman mode default)
 @spec-architect                   # Create SPEC.md (SDD)
-@speckit <idea>                   # Full SpecKit SDD from zero to working build (7 steps using /speckit.*)
+@speckit <idea>                   # Full SpecKit SDD from zero to working build (7 steps)
 @self-healer                      # Auto-fix build/test failures
 @security-auditor                 # Security audit
 @refactor <files>                 # Refactor code
@@ -206,6 +216,20 @@ ulw <task>                        # Ultrawork mode (parallel agents)
 #snippet                          # Text expansion
 npx openskills read <name>        # Load marketplace skill
 ```
+
+## OpenCode Tool Mapping
+
+Skills referencing Claude Code tools must use OpenCode equivalents:
+
+| Skill Reference | OpenCode Tool |
+|-----------------|---------------|
+| `TodoWrite` | `task_create` |
+| `TodoWrite` mark complete | `task_update(status="completed")` |
+| `TodoWrite` mark in_progress | `task_update(status="in_progress")` |
+| List `TodoWrite` | `task_list()` |
+| Get `TodoWrite` | `task_get(id)` |
+
+NEVER call `todoWrite` — it will fail. Use the `task_*` tools above.
 
 ## Files
 
@@ -217,9 +241,14 @@ npx openskills read <name>        # Load marketplace skill
 | `config/opencode.json` | Reference template (project copy) |
 | `config/oh-my-openagent.json` | Reference template (project copy) |
 | `config/AGENTS.md` | Reference template (project copy) |
-| `install.ps1` | Windows installer |
+| `config/skills/` | 138 reference skill definitions synced to user config |
+| `config/skills.txt` | Index of all config skill names |
+| `install.ps1` | Windows installer (PowerShell 7+) |
 | `install.sh` | Linux/macOS installer |
-| `.claude/skills/` | 334 project-level skills |
+| `uninstall.ps1` | Windows uninstaller |
+| `uninstall.sh` | Linux/macOS uninstaller |
+| `.claude/skills/` | 335 project-level skill definitions |
+| `scripts/` | CI/CD, validation, and bundle scripts |
 | `CONTRIBUTING.md` | Guide for adding skills, plugins, themes |
 | `.github/workflows/ci.yml` | CI — validates config, skills, installers |
 

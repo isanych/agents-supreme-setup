@@ -1,9 +1,8 @@
-#!/usr/bin/env pwsh
-# OpenCode Supreme Setup — Full Installer
+﻿#!/usr/bin/env pwsh
+# OpenCode Supreme Setup — Turbo Installer v3
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
 #
-# Installs everything: prerequisites → runtime → orchestrator → plugins → skills → devtools → config → health checks
-# Estimated time: 3-5 minutes depending on network speed.
+# Optimizaciones: Batching nativo de NPM, UI alineada, conteo estático.
 
 param(
     [switch]$NonInteractive
@@ -11,234 +10,179 @@ param(
 
 $ErrorActionPreference = "Continue"
 $startTime = Get-Date
+
+# ── Configuraciones de UI y Progreso ─────────────────────────────────────────
+$script:totalSteps = 10
+$script:currentStep = 0
 $script:completed = 0
 $script:failed = 0
-$script:total = 0
 
-function Write-Step {
-    param([string]$Label, [string]$Status, [string]$Detail)
-    $icon = switch ($Status) {
-        "running" { "  " }
-        "ok"      { "OK" }
-        "fail"    { "FAIL" }
-        "skip"    { "SKIP" }
-        "info"    { " .." }
-        default   { "    " }
-    }
-    if ($Status -eq "running") {
-        Write-Host -NoNewline "[$script:completed/$script:total]  $icon  $Label... "
-    } elseif ($Status -eq "ok") {
-        Write-Host "[OK]" -ForegroundColor Green
-    } elseif ($Status -eq "fail") {
-        Write-Host "[FAIL]" -ForegroundColor Red
-        if ($Detail) { Write-Host "       $Detail" -ForegroundColor DarkGray }
-    } elseif ($Status -eq "skip") {
-        Write-Host "[SKIP] $Detail" -ForegroundColor DarkGray
-    } elseif ($Status -eq "info") {
-        Write-Host "  $icon  $Label" -ForegroundColor DarkGray
-    }
+function Show-Banner {
+    Clear-Host
+    Write-Host "=================================================================" -ForegroundColor DarkCyan
+    Write-Host "   O P E N C O D E   S U P R E M E   S E T U P" -ForegroundColor Cyan -NoNewline
+    Write-Host "   Turbo Installer" -ForegroundColor DarkGray
+    Write-Host "=================================================================" -ForegroundColor DarkCyan
+    Write-Host "  Repo: https://github.com/skeletorflet/opencode-supreme-setup" -ForegroundColor DarkGray
+    Write-Host "  Est. Time: 1-2 minutes | Optimized Batching Enabled" -ForegroundColor DarkGray
+    Write-Host "=================================================================" -ForegroundColor DarkCyan
+    Write-Host ""
 }
 
-function Invoke-Step {
-    param([string]$Name, [scriptblock]$Script, [string]$SkipMsg)
-    $script:total++
-    Write-Step -Label $Name -Status running
-
-    if ($SkipMsg) {
-        $check = & $Script -CheckOnly
-        if ($check) { Write-Step -Label $Name -Status skip -Detail $SkipMsg; return }
+function Invoke-Task {
+    param(
+        [Parameter(Mandatory=$true)][string]$Name,
+        [Parameter(Mandatory=$true)][scriptblock]$Script,
+        [scriptblock]$CheckBlock,
+        [string]$SkipReason = "already installed"
+    )
+    $script:currentStep++
+    
+    # Formateo del contador [ 1/10]
+    $stepStr = "[{0,2}/{1}]" -f $script:currentStep, $script:totalSteps
+    
+    # Formateo del nombre con puntos suspensivos alineados
+    $namePadded = " $Name ".PadRight(45, '.')
+    
+    Write-Host -NoNewline "$stepStr$namePadded "
+    
+    # Evaluar si se debe omitir
+    if ($CheckBlock) {
+        $alreadyDone = & $CheckBlock
+        if ($alreadyDone) {
+            Write-Host "[SKIP]" -ForegroundColor DarkGray
+            Write-Host "         -> $SkipReason" -ForegroundColor DarkGray
+            return
+        }
     }
-
+    
+    # Ejecución de la tarea
     try {
         & $Script
         $script:completed++
-        Write-Step -Label $Name -Status ok
+        Write-Host "[ OK ]" -ForegroundColor Green
     } catch {
         $script:failed++
-        Write-Step -Label $Name -Status fail -Detail $_.Exception.Message
-        if ($Name -match "Critical") { throw "Fatal: $_" }
+        Write-Host "[FAIL]" -ForegroundColor Red
+        Write-Host "         -> $($_.Exception.Message)" -ForegroundColor Red
+        if ($Name -match "Prerequisites") { throw "Fatal Error: $_" }
     }
 }
 
-function Install-WithCheck {
-    param([string]$Name, [scriptblock]$Check, [scriptblock]$Install)
-    $already = & $Check
-    Invoke-Step -Name $Name -Script { if (-not $already) { & $Install } } -SkipMsg $(if ($already) { "already installed" })
-}
-
 # ═══════════════════════════════════════════════════════════════════════════════
-Write-Step -Label "OpenCode Supreme Setup — Full Installation" -Status info
-Write-Step -Label "Estimated time: 3-5 minutes" -Status info
-Write-Step -Status info
+Show-Banner
 if (-not $NonInteractive) {
-    Write-Host "  Press ENTER to start or Ctrl+C to cancel... " -NoNewline
+    Write-Host "  Press ENTER to start or Ctrl+C to cancel... " -NoNewline -ForegroundColor Yellow
     $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+    Write-Host "`n"
 }
 # ═══════════════════════════════════════════════════════════════════════════════
+$script:repoRoot = $PSScriptRoot
+if (-not $script:repoRoot) { $script:repoRoot = $MyInvocation.MyCommand.Path | Split-Path -Parent }
+
 
 # ── 1. Prerequisites ────────────────────────────────────────────────────────
-Write-Step -Status info
-
-Invoke-Step -Name "Node.js 18+" -Script {
+Invoke-Task -Name "Prerequisites (Node.js & PowerShell)" -Script {
     $v = node --version 2>$null
     if (-not ($v -match 'v(1[89]|[2-9]\d)')) { throw "Node.js 18+ required. Got: $v" }
-} -SkipMsg "found"
-
-Invoke-Step -Name "PowerShell 7+" -Script {
     if ($PSVersionTable.PSVersion.Major -lt 7) { throw "PowerShell 7+ required" }
-} -SkipMsg "found"
+}
 
-# ── 2. Runtime Environment ───────────────────────────────────────────────────
-Write-Step -Status info
+# ── 2. Mass NPM Installation ────────────────────────────────────────────────
+Invoke-Task -Name "Mass NPM Ecosystem (Core & Plugins)" -Script {
+    $packages = @(
+        "opencode-ai@latest", "bun", "openskills", 
+        "opencode-snippets", "opencode-snip", "opencode-notify", "opencode-mem",
+        "opencode-quota", "opencode-background-agents", "opencode-worktree",
+        "opencode-dynamic-context-pruning", "opencode-smart-title", "ocwatch",
+        "superpowers@git+https://github.com/obra/superpowers.git", "supermemory",
+        "@code-yeongyu/comment-checker", "@ast-grep/cli", "@colbymchenry/codegraph"
+    )
+    $pkgString = $packages -join " "
+    Invoke-Expression "npm install -g $pkgString *>&1 | Out-Null"
+}
 
-Install-WithCheck -Name "OpenCode CLI" `
-    -Check { Get-Command opencode -ErrorAction SilentlyContinue } `
-    -Install { npm install -g opencode-ai@latest *>&1 | Out-Null }
+# ── 3. Spec-kit CLI ─────────────────────────────────────────────────────────
+Invoke-Task -Name "Spec-kit CLI (spec-driven dev)" -Script {
+    if (Get-Command uv -ErrorAction SilentlyContinue) {
+        uv tool install specify-cli --from git+https://github.com/github/spec-kit.git *>&1 | Out-Null
+    } else {
+        npm install -g specify-cli *>&1 | Out-Null
+    }
+} -CheckBlock { [bool](Get-Command specify -ErrorAction SilentlyContinue) }
 
-Install-WithCheck -Name "Bun runtime" `
-    -Check { Get-Command bun -ErrorAction SilentlyContinue } `
-    -Install { npm install -g bun *>&1 | Out-Null }
-
-Install-WithCheck -Name "openskills CLI" `
-    -Check { Get-Command openskills -ErrorAction SilentlyContinue } `
-    -Install { npm install -g openskills *>&1 | Out-Null }
-
-# ── 3. oh-my-openagent ──────────────────────────────────────────────────────
-Write-Step -Status info
-
-Invoke-Step -Name "oh-my-openagent" -Script {
+# ── 4. oh-my-openagent ──────────────────────────────────────────────────────
+Invoke-Task -Name "oh-my-openagent (Bun runtime)" -Script {
     bunx oh-my-openagent install --no-tui --skip-auth *>&1 | Out-Null
 }
 
-# ── 4. Plugins (13) ──────────────────────────────────────────────────────────
-Write-Step -Status info
+# ── 5. GitHub CLI ───────────────────────────────────────────────────────────
+Invoke-Task -Name "GitHub CLI (winget)" -Script {
+     winget install --id GitHub.cli --silent --accept-package-agreements *>&1 | Out-Null
+} -CheckBlock { [bool](Get-Command gh -ErrorAction SilentlyContinue) }
 
-$plugins = @(
-    "opencode-snippets", "opencode-snip", "opencode-notify", "opencode-mem",
-    "opencode-quota", "opencode-background-agents", "opencode-worktree",
-    "opencode-dynamic-context-pruning", "opencode-smart-title", "ocwatch"
-)
-foreach ($pkg in $plugins) {
-    Invoke-Step -Name $pkg -Script { npm install -g $using:pkg *>&1 | Out-Null }
+# ── 6. OpenSkills Collection ────────────────────────────────────────────────
+Invoke-Task -Name "OpenSkills Repositories" -Script {
+    $repos = @("anthropics/skills", "mattpocock/skills", "JuliusBrussee/caveman", "safishamsi/graphify", "nexu-io/open-design")
+    foreach ($repo in $repos) {
+        npx openskills install $repo -y *>&1 | Out-Null
+    }
 }
 
-Invoke-Step -Name "superpowers" -Script {
-    npm install -g superpowers@git+https://github.com/obra/superpowers.git *>&1 | Out-Null
-}
-
-Invoke-Step -Name "supermemory" -Script {
-    npm install -g supermemory *>&1 | Out-Null
-}
-
-# ── 5. OpenSkills Collection ─────────────────────────────────────────────────
-Write-Step -Status info
-
-Invoke-Step -Name "anthropics/skills" -Script {
-    npx openskills install anthropics/skills -y *>&1 | Out-Null
-}
-Invoke-Step -Name "mattpocock/skills" -Script {
-    npx openskills install mattpocock/skills -y *>&1 | Out-Null
-}
-Invoke-Step -Name "JuliusBrussee/caveman" -Script {
-    npx openskills install JuliusBrussee/caveman -y *>&1 | Out-Null
-}
-Invoke-Step -Name "safishamsi/graphify" -Script {
-    npx openskills install safishamsi/graphify -y *>&1 | Out-Null
-}
-Invoke-Step -Name "nexu-io/open-design" -Script {
-    npx openskills install nexu-io/open-design -y *>&1 | Out-Null
-}
-
-# ── 6. Developer Tools ───────────────────────────────────────────────────────
-Write-Step -Status info
-
-Install-WithCheck -Name "comment-checker" `
-    -Check { Get-Command comment-checker -ErrorAction SilentlyContinue } `
-    -Install { npm install -g @code-yeongyu/comment-checker *>&1 | Out-Null }
-
-Install-WithCheck -Name "ast-grep" `
-    -Check { Get-Command ast-grep -ErrorAction SilentlyContinue } `
-    -Install { npm install -g @ast-grep/cli *>&1 | Out-Null }
-
-Install-WithCheck -Name "GitHub CLI" `
-    -Check { Get-Command gh -ErrorAction SilentlyContinue } `
-    -Install { winget install --id GitHub.cli --silent --accept-package-agreements *>&1 | Out-Null }
-
-Invoke-Step -Name "spec-kit CLI" -Script {
-    if (-not (Get-Command specify -ErrorAction SilentlyContinue)) {
-        if (Get-Command uv -ErrorAction SilentlyContinue) {
-            uv tool install specify-cli --from git+https://github.com/github/spec-kit.git *>&1 | Out-Null
-        } else {
-            npm install -g specify-cli *>&1 | Out-Null
+# ── 7. YAML Fix ─────────────────────────────────────────────────────────────
+Invoke-Task -Name "YAML Patch (open-design-landing)" -Script {
+    $skillFixPath = Join-Path $PWD ".claude\skills\open-design-landing\SKILL.md"
+    if (Test-Path $skillFixPath) {
+        $bt = [char]0x60
+        $old = "    description: Provider for $bt" + "image_strategy: generate$bt" + ". fal.ai is faster."
+        $new = "    description: 'Provider for $bt" + "image_strategy: generate$bt" + ". fal.ai is faster.'"
+        $content = [System.IO.File]::ReadAllText($skillFixPath)
+        if ($content.Contains($old)) {
+            $content = $content.Replace($old, $new)
+            [System.IO.File]::WriteAllText($skillFixPath, $content)
         }
     }
-} -SkipMsg "already installed"
-
-Install-WithCheck -Name "codegraph" `
-    -Check { Get-Command codegraph -ErrorAction SilentlyContinue } `
-    -Install { npm install -g @colbymchenry/codegraph *>&1 | Out-Null }
-
-# ── 7. YAML Fix ──────────────────────────────────────────────────────────────
-Write-Step -Status info
-
-$skillFixPath = Join-Path $PWD ".claude\skills\open-design-landing\SKILL.md"
-if (Test-Path $skillFixPath) {
-    $bt = [char]0x60
-    $old = "    description: Provider for $bt" + "image_strategy: generate$bt" + ". fal.ai is faster."
-    $new = "    description: 'Provider for $bt" + "image_strategy: generate$bt" + ". fal.ai is faster.'"
-    $content = [System.IO.File]::ReadAllText($skillFixPath)
-    if ($content.Contains($old)) {
-        $content = $content.Replace($old, $new)
-        [System.IO.File]::WriteAllText($skillFixPath, $content)
-    }
-    Invoke-Step -Name "YAML fix (open-design-landing)" -Script { $true } -SkipMsg "checked"
 }
 
-# ── 8. Config Sync ───────────────────────────────────────────────────────────
-Write-Step -Status info
+# ── 8. Config Sync ──────────────────────────────────────────────────────────
+Invoke-Task -Name "Configurations Sync" -Script {
+    $confDir = "$env:USERPROFILE\.config\opencode"
+    $repoDir = $script:repoRoot
 
-$confDir = "$env:USERPROFILE\.config\opencode"
-$repoDir = Split-Path -Parent $MyInvocation.MyCommand.Path 2>$null
+    if (-not (Test-Path $confDir)) { New-Item -ItemType Directory -Path $confDir -Force | Out-Null }
 
-if (-not (Test-Path $confDir)) { New-Item -ItemType Directory -Path $confDir -Force | Out-Null }
+    $configFiles = @(
+        @{ Src="config\opencode.json"; Dst="opencode.json" },
+        @{ Src="config\oh-my-openagent.json"; Dst="oh-my-openagent.json" },
+        @{ Src="config\AGENTS.md"; Dst="AGENTS.md" }
+    )
 
-$configFiles = @(
-    @("config\opencode.json", "opencode.json"),
-    @("config\oh-my-openagent.json", "oh-my-openagent.json"),
-    @("config\AGENTS.md", "AGENTS.md")
-)
-
-if ($repoDir -and (Test-Path "$repoDir\config")) {
-    foreach ($cf in $configFiles) {
-        $src = Join-Path $repoDir $cf[0]
-        $dst = Join-Path $confDir $cf[1]
-        Copy-Item -LiteralPath $src -Destination $dst -Force
-        Invoke-Step -Name "Config: $($cf[1])" -Script { $true } -SkipMsg "synced"
-    }
-    # codegraph skill
-    $skillSrc = Join-Path $repoDir "config\skills\codegraph\SKILL.md"
-    $skillDst = Join-Path $confDir "skills\codegraph\SKILL.md"
-    if (Test-Path $skillSrc) {
-        $null = New-Item -ItemType Directory -Path (Split-Path $skillDst -Parent) -Force
-        Copy-Item -LiteralPath $skillSrc -Destination $skillDst -Force
-        Invoke-Step -Name "Config: codegraph skill" -Script { $true } -SkipMsg "synced"
-    }
-} else {
-    $remoteBase = "https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"
-    foreach ($cf in $configFiles) {
-        $url = "$remoteBase/$($cf[0])"
-        $dst = Join-Path $confDir $cf[1]
-        Invoke-RestMethod $url -OutFile $dst -ErrorAction Stop
-        Invoke-Step -Name "Config: $($cf[1])" -Script { $true } -SkipMsg "downloaded"
+    if ($repoDir -and (Test-Path "$repoDir\config")) {
+        foreach ($cf in $configFiles) {
+            $src = Join-Path $repoDir $cf.Src
+            $dst = Join-Path $confDir $cf.Dst
+            Copy-Item -LiteralPath $src -Destination $dst -Force
+        }
+        $skillSrc = Join-Path $repoDir "config\skills\codegraph\SKILL.md"
+        $skillDst = Join-Path $confDir "skills\codegraph\SKILL.md"
+        if (Test-Path $skillSrc) {
+            $null = New-Item -ItemType Directory -Path (Split-Path $skillDst -Parent) -Force
+            Copy-Item -LiteralPath $skillSrc -Destination $skillDst -Force
+        }
+    } else {
+        $configFiles | ForEach-Object -Parallel {
+            $remoteBase = "https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"
+            $url = "$remoteBase/$($_.Src)"
+            $dst = Join-Path $using:confDir $_.Dst
+            Invoke-RestMethod $url -OutFile $dst -ErrorAction Stop
+        } -ThrottleLimit 5
     }
 }
 
-# ── 9. SpecKit Agent Injection ───────────────────────────────────────────────
-Write-Step -Status info
-
-$ocConfig = Get-Content "$confDir\opencode.json" -Raw | ConvertFrom-Json
-$hasSpeckit = $ocConfig.agent.PSObject.Properties.Name -contains 'speckit'
-if (-not $hasSpeckit) {
+# ── 9. SpecKit Agent Injection ──────────────────────────────────────────────
+Invoke-Task -Name "SpecKit Agent Injection" -Script {
+    $confDir = "$env:USERPROFILE\.config\opencode"
+    $ocConfig = Get-Content "$confDir\opencode.json" -Raw | ConvertFrom-Json
     $speckitConfig = @{
         mode = 'primary'
         description = 'SpecKit Agent — Spec-Driven Development end-to-end'
@@ -247,40 +191,37 @@ if (-not $hasSpeckit) {
     }
     $ocConfig.agent | Add-Member -NotePropertyName 'speckit' -NotePropertyValue $speckitConfig -Force
     $ocConfig | ConvertTo-Json -Depth 10 | Set-Content "$confDir\opencode.json" -Force
-    Invoke-Step -Name "SpecKit agent injected" -Script { $true } -SkipMsg "verified"
-} else {
-    Invoke-Step -Name "SpecKit agent verified" -Script { $true } -SkipMsg "present"
-}
+} -CheckBlock {
+    $confDir = "$env:USERPROFILE\.config\opencode"
+    if (Test-Path "$confDir\opencode.json") {
+        $ocConfig = Get-Content "$confDir\opencode.json" -Raw | ConvertFrom-Json
+        return [bool]($ocConfig.agent.PSObject.Properties.Name -contains 'speckit')
+    }
+    return $false
+} -SkipReason "agent already present in config"
 
-# ── 10. CodeGraph Init ───────────────────────────────────────────────────────
-Write-Step -Status info
-
-Invoke-Step -Name "codegraph init" -Script {
+# ── 10. Initialization & Health ─────────────────────────────────────────────
+Invoke-Task -Name "CodeGraph Init & Health Check" -Script {
     if (Get-Command codegraph -ErrorAction SilentlyContinue) { codegraph init -i *>&1 | Out-Null }
-} -SkipMsg "skipped (not available)"
-
-# ── 11. Health Check ─────────────────────────────────────────────────────────
-Write-Step -Status info
-
-Invoke-Step -Name "oh-my-openagent doctor" -Script {
     bunx oh-my-openagent doctor *>&1 | Out-Null
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
-Write-Step -Status info
 $duration = (Get-Date) - $startTime
+Write-Host "`n=================================================================" -ForegroundColor DarkCyan
 
 if ($script:failed -eq 0) {
-    Write-Host "  Installation complete! ($($duration.Minutes)m $($duration.Seconds)s)" -ForegroundColor Green
-    Write-Host "  Tasks: $script:completed OK, $script:failed failed" -ForegroundColor DarkGray
-    Write-Host ""
-    Write-Host "  Quick start:" -ForegroundColor Cyan
-    Write-Host "    opencode                  Launch OpenCode (caveman mode default)" -ForegroundColor DarkGray
-    Write-Host "    opencode auth login       Authenticate your account" -ForegroundColor DarkGray
-    Write-Host "    ocwatch                   Open visual dashboard" -ForegroundColor DarkGray
+    Write-Host "  [+] INSTALLATION COMPLETE" -ForegroundColor Green -NoNewline
+    Write-Host " ($($duration.Minutes)m $($duration.Seconds)s)" -ForegroundColor DarkGray
+    Write-Host "      Tasks: $script:completed OK, $script:failed failed" -ForegroundColor DarkGray
+    Write-Host "`n  Quick start:" -ForegroundColor Cyan
+    Write-Host "    > opencode                  " -ForegroundColor White -NoNewline; Write-Host "(Launch in caveman mode)" -ForegroundColor DarkGray
+    Write-Host "    > opencode auth login       " -ForegroundColor White -NoNewline; Write-Host "(Authenticate account)" -ForegroundColor DarkGray
+    Write-Host "    > ocwatch                   " -ForegroundColor White -NoNewline; Write-Host "(Open visual dashboard)" -ForegroundColor DarkGray
 } else {
-    Write-Host "  Installation finished with $script:failed failures" -ForegroundColor Yellow
-    Write-Host "  Tasks: $script:completed OK, $script:failed failed" -ForegroundColor DarkGray
-    Write-Host "  Some components may need manual installation."
+    Write-Host "  [!] INSTALLATION FINISHED WITH ERRORS" -ForegroundColor Yellow -NoNewline
+    Write-Host " ($($duration.Minutes)m $($duration.Seconds)s)" -ForegroundColor DarkGray
+    Write-Host "      Tasks: $script:completed OK, $script:failed failed" -ForegroundColor Red
+    Write-Host "      Please review the failing steps above." -ForegroundColor DarkGray
 }
-Write-Host "  Repo: https://github.com/skeletorflet/opencode-supreme-setup" -ForegroundColor DarkGray
+Write-Host "=================================================================`n" -ForegroundColor DarkCyan
