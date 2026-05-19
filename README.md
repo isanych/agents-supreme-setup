@@ -1,14 +1,31 @@
 # OpenCode Supreme Setup
 
+> **From zero to 343+ skills, 8 parallel agents, Team Mode, and Caveman efficiency — in one command.**
+
+## Quick Install
+
+```powershell
+# Windows (PowerShell 7+)
+irm https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master/install.ps1 | iex
+```
+
+```bash
+# Linux / macOS
+curl -fsSL https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master/install.sh | bash
+```
+
+```bash
+# Or clone
+git clone https://github.com/skeletorflet/opencode-supreme-setup.git && cd opencode-supreme-setup
+# Windows: .\install.ps1   |   Linux/macOS: chmod +x install.sh && ./install.sh
+```
+
 ![OpenCode Supreme Setup Banner](https://github.com/skeletorflet/opencode-supreme-setup/blob/master/banner.webp?raw=true)
 
-> **The ULTIMATE one-command OpenCode setup** — 343+ skills, 13 plugins, Caveman mode, Team Mode (8 parallel agents), Self-Healing, Superpowers workflow engine, and SDD.
-
 [![OpenCode](https://img.shields.io/badge/OpenCode-powered-6366f1?style=flat-square)](https://opencode.ai)
-[![oh-my-openagent](https://img.shields.io/badge/oh--my--openagent-57.8k⭐-22c55e?style=flat-square)](https://github.com/code-yeongyu/oh-my-openagent)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/skeletorflet/opencode-supreme-setup?style=flat-square&logo=github)](https://github.com/skeletorflet/opencode-supreme-setup)
 [![CI](https://img.shields.io/github/actions/workflow/status/skeletorflet/opencode-supreme-setup/ci.yml?style=flat-square)](https://github.com/skeletorflet/opencode-supreme-setup/actions)
-[![GitHub](https://img.shields.io/badge/GitHub-skeletorflet%2Fopencode--supreme--setup-181717?style=flat-square&logo=github)](https://github.com/skeletorflet/opencode-supreme-setup)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 ---
 
@@ -19,10 +36,10 @@
 | **Agent Orchestration** | oh-my-openagent — Sisyphus loops, Team Mode (8 parallel), 10 sub-agents |
 | **Team Mode** | 8 max parallel members, team task system, team messaging |
 | **Caveman Mode** | Ultra-efficient AGENTS.md — zero fluff, surgical AST/LSP edits, English-only output |
-|| **Custom Agents** | `caveman`, `spec-architect`, `self-healer`, `security-auditor`, `docs-writer`, `refactor`, `speckit-planner`, `speckit-builder` |
-|| **Sub-Agents** | `sisyphus`, `oracle`, `librarian`, `explore`, `multimodal-looker`, `prometheus`, `metis`, `momus`, `atlas`, `sisyphus-junior` |
+| | **Custom Agents** | `caveman`, `spec-architect`, `self-healer`, `security-auditor`, `docs-writer`, `refactor`, `speckit-planner`, `speckit-builder` |
+| | **Sub-Agents** | `sisyphus`, `oracle`, `librarian`, `explore`, `multimodal-looker`, `prometheus`, `metis`, `momus`, `atlas`, `sisyphus-junior` |
 | **Agent Categories** | visual-engineering, ultrabrain, deep, artistry, quick, unspecified-low, unspecified-high, writing |
-| **Skills** | 343+ unique (326 `~/.claude/skills` + 9 `~/.agents/skills` + 8 unique project) |
+| **Skills** | 343+ unique across 3 sources (326 marketplace + 9 agents + 8 project-unique) |
 | **Plugins** | 13 plugins — snippets, snip, notify, mem, quota, background-agents, worktree, context-pruning, smart-title, ocwatch, superpowers, supermemory, oh-my-openagent |
 | **MCP Servers** | web-search (Tavily), pdf-reader, google-drive, memory-plus |
 | **Memory** | opencode-mem (vector-DB, web UI localhost:4747) + supermemory (cross-session knowledge) |
@@ -35,31 +52,9 @@
 - **Node.js** 18+ • **Bun** 1.x (auto-installed) • **PowerShell 7+** or **bash 4+**
 - **OpenCode Go** subscription ([$10/mo](https://opencode.ai/pricing)) or other provider key
 
-## Quick Install
-
-### Windows (PowerShell 7+)
-
-```powershell
-irm https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master/install.ps1 | iex
-```
-
-### Linux / macOS
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master/install.sh | bash
-```
-
-### Or clone
-
-```bash
-git clone https://github.com/skeletorflet/opencode-supreme-setup.git && cd opencode-supreme-setup
-# Windows: .\install.ps1
-# Linux/macOS: chmod +x install.sh && ./install.sh
-```
-
 ## What Gets Installed
 
-The installer runs 15 automated steps:
+The installer runs 16 automated steps:
 
 | Step | What |
 |------|------|
@@ -73,13 +68,23 @@ The installer runs 15 automated steps:
 | 8 | **13 essential plugins** |
 | 9 | **OpenSkills — marketplace skills** (from anthropics/skills) |
 | 10 | **Superpowers — workflow skills** (from obra/superpowers) |
-|| 11 | **Sub-agents** — sisyphus, oracle, librarian, explore, prometheus, metis, momus, atlas, speckit-planner, speckit-builder |
-|| 12 | **Team Mode** — 8 parallel members, task system, messaging |
-|| 13 | **SpecKit CLI** — Spec-Driven Development toolkit (specify CLI from github/spec-kit) |
-|| 14 | **MCP servers** — web-search (Tavily), pdf-reader, google-drive, memory-plus |
-|| 15 | Optional: supermemory, themes |
-|| 16 | Verification + Summary |
-| 15 | Verification + Summary |
+| 11 | **Sub-agents** — sisyphus, oracle, librarian, explore, prometheus, metis, momus, atlas, speckit-planner, speckit-builder |
+| 12 | **Team Mode** — 8 parallel members, task system, messaging |
+| 13 | **SpecKit CLI** — Spec-Driven Development toolkit (specify CLI) |
+| 14 | **MCP servers** — web-search (Tavily), pdf-reader, google-drive, memory-plus |
+| 15 | Optional: supermemory, themes |
+| 16 | Verification + Summary |
+
+## 📈 Growth
+
+| Metric | Value |
+|--------|-------|
+| ⭐ Stars | ![GitHub Stars](https://img.shields.io/github/stars/skeletorflet/opencode-supreme-setup?style=flat-square&logo=github) |
+| 🍴 Forks | ![GitHub Forks](https://img.shields.io/github/forks/skeletorflet/opencode-supreme-setup?style=flat-square&logo=github) |
+| 👁️ Issues | ![GitHub Issues](https://img.shields.io/github/issues/skeletorflet/opencode-supreme-setup?style=flat-square) |
+| 🔄 Last Updated | ![GitHub Last Commit](https://img.shields.io/github/last-commit/skeletorflet/opencode-supreme-setup?style=flat-square) |
+
+[![Star History](https://api.star-history.com/svg?repos=skeletorflet/opencode-supreme-setup&type=Date)](https://star-history.com/#skeletorflet/opencode-supreme-setup&Date)
 
 ## Plugins
 
@@ -105,11 +110,12 @@ The installer runs 15 automated steps:
 
 Skills are aggregated from 3 sources:
 
-| Source | Count |
-|--------|-------|
-| `~/.claude/skills/` | 326 — CKMs (brand, design, ui-styling), community plugins, HTML decks, creative tools |
-| `~/.agents/skills/` | 9 — build-your-own-x, compress, find-skills, skill-sync |
-| Project `.claude/skills/` | 334 — 8 additional unique project-specific skills |
+| Source | Count | Notes |
+|--------|-------|-------|
+| `~/.claude/skills/` | 326 | Anthropic marketplace + community CKMs (brand, design, ui-styling), HTML decks, creative tools |
+| `~/.agents/skills/` | 9 | build-your-own-x, compress, find-skills, skill-sync |
+| `.claude/skills/` (project) | 334 | Full install (326 marketplace + 9 agents + 8 project-unique) |
+| **Total unique** | **343+** | Across all sources, no double-counting |
 
 **Categories include:**
 
@@ -182,6 +188,7 @@ Use `team_create`, `team_send_message`, `team_task_*` tools.
 
 ## Usage
 
+```
 opencode                          # Launch (caveman mode default)
 @spec-architect                   # Create SPEC.md (SDD)
 @speckit <idea>                   # Full SpecKit SDD from zero to working build (7 steps using /speckit.*)

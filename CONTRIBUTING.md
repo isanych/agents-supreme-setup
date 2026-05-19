@@ -38,7 +38,7 @@ For bulk additions (e.g., importing from a skill registry):
 1. Add skill directories under `config/skills/<name>/` each with `SKILL.md`
 2. Regenerate index: `ls -d config/skills/*/ | xargs -I{} basename {} > config/skills.txt`
 3. Run audit: `npx opencode-skill-audit`
-4. Update the categorized table in `README.md` under **135 Built-in Skills**
+4. Update the skills categories table in `README.md` if adding a new category
 5. Commit all new skills and the updated `skills.txt`
 ## Adding a Plugin
 

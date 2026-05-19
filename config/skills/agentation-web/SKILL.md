@@ -1,6 +1,6 @@
 ---
-description: "Configures and integrates Agentation into a web application to enable visual annotations for OpenCode"
-tags: ["agentation", "mcp", "react", "nextjs", "setup"]
+name: agentation-web
+description: Configures and integrates Agentation into a web application for visual annotations via MCP. Use when setting up agentation, visual annotations, or MCP-based browser interaction in a React/Next.js app.
 ---
 
 # Agentation Web App Integration Skill
