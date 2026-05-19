@@ -78,7 +78,9 @@ if (-not $NonInteractive) {
 }
 # ═══════════════════════════════════════════════════════════════════════════════
 $script:repoRoot = $PSScriptRoot
-if (-not $script:repoRoot) { $script:repoRoot = $MyInvocation.MyCommand.Path | Split-Path -Parent }
+if (-not $script:repoRoot -and $MyInvocation.MyCommand.Path) {
+    $script:repoRoot = $MyInvocation.MyCommand.Path | Split-Path -Parent
+}
 
 
 # ── 1. Prerequisites ────────────────────────────────────────────────────────
