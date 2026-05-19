@@ -1,7 +1,5 @@
 ﻿# OpenCode Supreme Setup
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
-#
-# Optimizaciones: Batching nativo de NPM, UI alineada, conteo estático.
 
 param(
     [switch]$NonInteractive
@@ -10,7 +8,6 @@ param(
 $ErrorActionPreference = "Continue"
 $startTime = Get-Date
 
-# ── Configuraciones de UI y Progreso ─────────────────────────────────────────
 $script:totalSteps = 10
 $script:currentStep = 0
 $script:completed = 0
@@ -35,16 +32,10 @@ function Invoke-Task {
         [string]$SkipReason = "already installed"
     )
     $script:currentStep++
-    
-    # Formateo del contador [ 1/10]
     $stepStr = "[{0,2}/{1}]" -f $script:currentStep, $script:totalSteps
-    
-    # Formateo del nombre con puntos suspensivos alineados
     $namePadded = " $Name ".PadRight(45, '.')
-    
     Write-Host -NoNewline "$stepStr$namePadded "
-    
-    # Evaluar si se debe omitir
+
     if ($CheckBlock) {
         $alreadyDone = & $CheckBlock
         if ($alreadyDone) {
@@ -53,8 +44,7 @@ function Invoke-Task {
             return
         }
     }
-    
-    # Ejecución de la tarea
+
     try {
         & $Script
         $script:completed++
@@ -67,19 +57,17 @@ function Invoke-Task {
     }
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
 Show-Banner
 if (-not $NonInteractive) {
     Write-Host "  Press ENTER to start or Ctrl+C to cancel... " -NoNewline -ForegroundColor Yellow
     $null = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
     Write-Host "`n"
 }
-# ═══════════════════════════════════════════════════════════════════════════════
+
 $script:repoRoot = $PSScriptRoot
 if (-not $script:repoRoot -and $MyInvocation.MyCommand.Path) {
     $script:repoRoot = $MyInvocation.MyCommand.Path | Split-Path -Parent
 }
-
 
 # ── 1. Prerequisites ────────────────────────────────────────────────────────
 Invoke-Task -Name "Prerequisites (Node.js & PowerShell)" -Script {
@@ -124,9 +112,7 @@ Invoke-Task -Name "GitHub CLI (winget)" -Script {
 # ── 6. OpenSkills Collection ────────────────────────────────────────────────
 Invoke-Task -Name "OpenSkills Repositories" -Script {
     $repos = @("anthropics/skills", "mattpocock/skills", "JuliusBrussee/caveman", "safishamsi/graphify", "nexu-io/open-design")
-    foreach ($repo in $repos) {
-        npx openskills install $repo -y *>&1 | Out-Null
-    }
+    foreach ($repo in $repos) { npx openskills install $repo -y *>&1 | Out-Null }
 }
 
 # ── 7. YAML Fix ─────────────────────────────────────────────────────────────
@@ -158,11 +144,7 @@ Invoke-Task -Name "Configurations Sync" -Script {
     )
 
     if ($repoDir -and (Test-Path "$repoDir\config")) {
-        foreach ($cf in $configFiles) {
-            $src = Join-Path $repoDir $cf.Src
-            $dst = Join-Path $confDir $cf.Dst
-            Copy-Item -LiteralPath $src -Destination $dst -Force
-        }
+        foreach ($cf in $configFiles) { Copy-Item -LiteralPath (Join-Path $repoDir $cf.Src) -Destination (Join-Path $confDir $cf.Dst) -Force }
         $skillSrc = Join-Path $repoDir "config\skills\codegraph\SKILL.md"
         $skillDst = Join-Path $confDir "skills\codegraph\SKILL.md"
         if (Test-Path $skillSrc) {
@@ -172,9 +154,7 @@ Invoke-Task -Name "Configurations Sync" -Script {
     } else {
         $configFiles | ForEach-Object -Parallel {
             $remoteBase = "https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"
-            $url = "$remoteBase/$($_.Src)"
-            $dst = Join-Path $using:confDir $_.Dst
-            Invoke-RestMethod $url -OutFile $dst -ErrorAction Stop
+            Invoke-RestMethod "$remoteBase/$($_.Src)" -OutFile (Join-Path $using:confDir $_.Dst) -ErrorAction Stop
         } -ThrottleLimit 5
     }
 }
@@ -206,7 +186,6 @@ Invoke-Task -Name "CodeGraph Init & Health Check" -Script {
     bunx oh-my-openagent doctor *>&1 | Out-Null
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
 $duration = (Get-Date) - $startTime
 Write-Host "`n=================================================================" -ForegroundColor DarkCyan
 

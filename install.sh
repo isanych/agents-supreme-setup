@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # OpenCode Supreme Setup
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
-#
-# Simetrico con install.ps1 — 10 pasos, batching NPM, UI alineada.
 
 set -o pipefail
 CURRENT=0
@@ -53,7 +51,6 @@ invoke_task() {
     return 0
 }
 
-# ═══════════════════════════════════════════════════════════════════════════════
 show_banner
 echo ""
 echo -e "  ${YELLOW}Press ENTER to start or Ctrl+C to cancel...${NC}"
@@ -124,7 +121,6 @@ else:
 invoke_task "CodeGraph Init & Health Check" \
     'command -v codegraph &>/dev/null && codegraph init -i 2>&1 | tail -1; bunx oh-my-openagent doctor 2>&1 | tail -1'
 
-# ═══════════════════════════════════════════════════════════════════════════════
 DURATION=$(( $(date +%s) - START_TIME ))
 echo ""
 echo -e "${CYAN}=================================================================${NC}"
