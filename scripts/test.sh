@@ -27,8 +27,8 @@ RESULTS=()
 
 # ── Helpers ──────────────────────────────────────────────────────────────
 
-pass() { local cat="$1" test="$2"; ((PASSED++)); RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"pass\",\"detail\":\"\"}"); }
-fail() { local cat="$1" test="$2" detail="${3:-}"; ((FAILED++)); RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"fail\",\"detail\":\"$detail\"}"); }
+pass() { local cat="$1" test="$2"; PASSED=$((PASSED + 1)); RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"pass\",\"detail\":\"\"}"); }
+fail() { local cat="$1" test="$2" detail="${3:-}"; FAILED=$((FAILED + 1)); RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"fail\",\"detail\":\"$detail\"}"); }
 
 print_header() {
   [[ "$FORMAT" == "text" ]] || return 0
