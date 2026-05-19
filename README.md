@@ -50,7 +50,12 @@ git clone https://github.com/skeletorflet/opencode-supreme-setup.git && cd openc
 ## Prerequisites
 
 - **Node.js** 18+ • **Bun** 1.x (auto-installed) • **PowerShell 7+** or **bash 4+**
-- **OpenCode Go** subscription ([$10/mo](https://opencode.ai/pricing)) or other provider key
+
+## Default Model Configuration
+
+All agents are pre-configured with **`opencode-go/deepseek-v4-flash`** — a cost-efficient model that consumes very few tokens per session, making it ideal for the agent-heavy workflows in this setup.
+
+> To change the model or provider, edit `%userprofile%\.config\opencode\oh-my-openagent.json` and update the `model` field for any agent or category.
 
 ## What Gets Installed
 
@@ -60,7 +65,7 @@ The installer runs 16 automated steps:
 |------|------|
 | 1 | Prerequisites (Node.js, PowerShell 7+) |
 | 2 | OpenCode + Bun |
-| 3 | Provider subscription configuration |
+| 3 | Provider authentication (opencode auth login) |
 | 4 | oh-my-openagent (agent orchestration) |
 | 5 | Config files + built-in skills |
 | 6 | Platform optimizations (tmux on/off, model overrides) |
@@ -232,7 +237,7 @@ npx openskills read <name>        # Load marketplace skill
 ## Post-Install
 
 ```powershell
-opencode auth login   # Authenticate with your provider
+opencode auth login   # Authenticate with your AI provider
 ```
 
 ## Contributing
