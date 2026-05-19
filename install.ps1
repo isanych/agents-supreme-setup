@@ -1,3 +1,4 @@
+#!/usr/bin/env pwsh
 # OpenCode Supreme Setup
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
 
