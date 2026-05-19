@@ -133,5 +133,6 @@ webhook
 zig
 zod
 zustand
+codegraph
 
 agentation-web

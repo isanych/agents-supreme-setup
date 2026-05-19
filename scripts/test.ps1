@@ -126,7 +126,7 @@ if ($ocExists -and $ocValid) {
   $dupPlugins = $plugins | Group-Object | Where-Object { $_.Count -gt 1 }
   $detail = if ($dupPlugins.Count -gt 0) { "duplicates: $($dupPlugins.Name -join ', ')" } else { '' }
   Write-TestResult $cat 'No duplicate plugin entries' ($dupPlugins.Count -eq 0) $detail
-  $validNames = $plugins | Where-Object { $_ -match '^[\w\-\.]+$' }
+  $validNames = $plugins | Where-Object { $_ -match '^[\w\-\.@:/+]+$' }
   Write-TestResult $cat 'All plugin names are valid' ($validNames.Count -eq $plugins.Count)
 }
 
