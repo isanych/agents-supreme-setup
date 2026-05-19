@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# OpenCode Supreme Setup — Turbo Installer v3
+# OpenCode Supreme Setup
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
 #
 # Simetrico con install.ps1 — 10 pasos, batching NPM, UI alineada.
@@ -19,10 +19,10 @@ NC='\033[0m'
 
 show_banner() {
     echo -e "${CYAN}=================================================================${NC}"
-    echo -e "${CYAN}   O P E N C O D E   S U P R E M E   S E T U P${NC}${DARK}   Turbo Installer${NC}"
+    echo -e "${CYAN}   O P E N C O D E   S U P R E M E   S E T U P${NC}"
     echo -e "${CYAN}=================================================================${NC}"
     echo -e "${DARK}  Repo: https://github.com/skeletorflet/opencode-supreme-setup${NC}"
-    echo -e "${DARK}  Est. Time: 1-2 minutes | Optimized Batching Enabled${NC}"
+    echo -e "${DARK}  Est. Time: 1-2 minutes${NC}"
     echo -e "${CYAN}=================================================================${NC}"
 }
 

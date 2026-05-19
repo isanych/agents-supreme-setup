@@ -1,4 +1,4 @@
-﻿# OpenCode Supreme Setup — Turbo Installer v3
+﻿# OpenCode Supreme Setup
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
 #
 # Optimizaciones: Batching nativo de NPM, UI alineada, conteo estático.
@@ -20,10 +20,9 @@ function Show-Banner {
     Clear-Host
     Write-Host "=================================================================" -ForegroundColor DarkCyan
     Write-Host "   O P E N C O D E   S U P R E M E   S E T U P" -ForegroundColor Cyan -NoNewline
-    Write-Host "   Turbo Installer" -ForegroundColor DarkGray
     Write-Host "=================================================================" -ForegroundColor DarkCyan
     Write-Host "  Repo: https://github.com/skeletorflet/opencode-supreme-setup" -ForegroundColor DarkGray
-    Write-Host "  Est. Time: 1-2 minutes | Optimized Batching Enabled" -ForegroundColor DarkGray
+    Write-Host "  Est. Time: 1-2 minutes" -ForegroundColor DarkGray
     Write-Host "=================================================================" -ForegroundColor DarkCyan
     Write-Host ""
 }
