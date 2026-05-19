@@ -215,6 +215,8 @@ if [[ -d "$SD" ]]; then
   MISSING_MD=()
   BAD_FM=()
   BAD_DESC=()
+  SHORT_BODY=()
+  SHORT_DESC=()
 
   for dir in "$SD"/*/; do
     name=$(basename "$dir")
