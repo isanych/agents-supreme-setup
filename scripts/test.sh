@@ -241,7 +241,7 @@ if [[ -d "$SD" ]]; then
 
     if $STRICT; then
       # body length
-      body=$(sed -n '/^---/,/^---/!p' "$local_md" | sed '/^\s*$/d' | wc -l | tr -d ' ')
+      body=$(LC_ALL=C sed 's/^\xEF\xBB\xBF//' "$local_md" | sed -n '/^---/,/^---/!p' | sed '/^\s*$/d' | wc -l | tr -d ' ')
       [[ "$body" -lt 10 ]] && SHORT_BODY+=("$name ($body lines)")
       # description quality
       desc=$(grep -E '^description:' "$local_md" 2>/dev/null | head -1 | sed 's/^description:\s*//')
