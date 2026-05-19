@@ -99,6 +99,7 @@ if ($ohExists) {
   Write-TestResult $cat 'oh-my-openagent.json is valid JSON' $ohValid
   if ($ohValid) {
     $oh = Get-Content -LiteralPath $ohPath -Raw | ConvertFrom-Json
+    $missing = Get-RequiredKeys $oh @('agents', 'categories', 'team_mode', 'background_task')
     $detail = if ($missing.Count -gt 0) { "missing: $($missing -join ', ')" } else { '' }
     Write-TestResult $cat 'oh-my-openagent.json has required keys' ($missing.Count -eq 0) $detail
   }

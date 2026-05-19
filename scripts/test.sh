@@ -28,7 +28,7 @@ RESULTS=()
 # ── Helpers ──────────────────────────────────────────────────────────────
 
 pass() { local cat="$1" test="$2"; PASSED=$((PASSED + 1)); [[ "$FORMAT" == "text" ]] && echo -e "${GREEN}[PASS]${NC} $test"; RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"pass\",\"detail\":\"\"}"); }
-fail() { local cat="$1" test="$2" detail="${3:-}"; FAILED=$((FAILED + 1)); [[ "$FORMAT" == "text" ]] && echo -e "${RED}[FAIL]${NC} $test${DARK:+ $detail}${NC}" 1>&2; RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"fail\",\"detail\":\"$detail\"}"); }
+fail() { local cat="$1" test="$2" detail="${3:-}"; FAILED=$((FAILED + 1)); [[ "$FORMAT" == "text" ]] && echo -e "${RED}[FAIL]${NC} $test${detail:+ — $detail}"; RESULTS+=("{\"category\":\"$cat\",\"test\":\"$test\",\"status\":\"fail\",\"detail\":\"$detail\"}"); }
 
 print_header() {
   [[ "$FORMAT" == "text" ]] || return 0
