@@ -1,5 +1,4 @@
-﻿#!/usr/bin/env pwsh
-# OpenCode Supreme Setup — Turbo Installer v3
+﻿# OpenCode Supreme Setup — Turbo Installer v3
 # MIT License · Copyright (c) 2025 OpenCode Supreme Setup Contributors
 #
 # Optimizaciones: Batching nativo de NPM, UI alineada, conteo estático.
