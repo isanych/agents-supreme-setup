@@ -112,7 +112,7 @@ Invoke-Task -Name "GitHub CLI (winget)" -Script {
 
 # ── 6. OpenSkills Collection ────────────────────────────────────────────────
 Invoke-Task -Name "OpenSkills Repositories" -Script {
-    $repos = @("anthropics/skills", "mattpocock/skills", "JuliusBrussee/caveman", "safishamsi/graphify", "nexu-io/open-design")
+    $repos = @("anthropics/skills", "mattpocock/skills", "JuliusBrussee/caveman", "safishamsi/graphify", "nexu-io/open-design", "benjitaylor/agentation")
     foreach ($repo in $repos) { npx openskills install $repo -y *>&1 | Out-Null }
 }
 
@@ -160,26 +160,39 @@ Invoke-Task -Name "Configurations Sync" -Script {
     }
 }
 
-# ── 9. SpecKit Agent Injection ──────────────────────────────────────────────
-Invoke-Task -Name "SpecKit Agent Injection" -Script {
+# ── 9. Post-Install: Agent Injection + Skills Paths ────────────────────────
+Invoke-Task -Name "Post-Install: Config Hardening" -Script {
     $confDir = "$env:USERPROFILE\.config\opencode"
     $ocConfig = Get-Content "$confDir\opencode.json" -Raw | ConvertFrom-Json
-    $speckitConfig = @{
-        mode = 'primary'
-        description = 'SpecKit Agent — Spec-Driven Development end-to-end'
-        model = 'opencode-go/deepseek-v4-flash'
-        prompt = 'You are the SpecKit Agent. Execute the full 7-step SDD workflow: constitution, specify, clarify, plan, validate, tasks, implement. Always use /speckit.* commands. Never skip steps.'
+
+    # 9a. Inject speckit agent if missing
+    if (-not ($ocConfig.agent.PSObject.Properties.Name -contains 'speckit')) {
+        $speckitConfig = @{
+            mode = 'primary'
+            description = 'SpecKit Agent — Spec-Driven Development end-to-end'
+            model = 'opencode-go/deepseek-v4-flash'
+            prompt = 'You are the SpecKit Agent. Execute the full 7-step SDD workflow: constitution, specify, clarify, plan, validate, tasks, implement. Always use /speckit.* commands. Never skip steps.'
+        }
+        $ocConfig.agent | Add-Member -NotePropertyName 'speckit' -NotePropertyValue $speckitConfig -Force
     }
-    $ocConfig.agent | Add-Member -NotePropertyName 'speckit' -NotePropertyValue $speckitConfig -Force
+
+    # 9b. Ensure all 3 skill paths are registered
+    $requiredPaths = @("~/.config/opencode/skills", "~/.claude/skills", "~/.agents/skills")
+    $currentPaths = @($ocConfig.skills.paths)
+    $merged = $currentPaths + ($requiredPaths | Where-Object { $_ -notin $currentPaths })
+    $ocConfig.skills.paths = $merged
+
     $ocConfig | ConvertTo-Json -Depth 10 | Set-Content "$confDir\opencode.json" -Force
 } -CheckBlock {
     $confDir = "$env:USERPROFILE\.config\opencode"
     if (Test-Path "$confDir\opencode.json") {
         $ocConfig = Get-Content "$confDir\opencode.json" -Raw | ConvertFrom-Json
-        return [bool]($ocConfig.agent.PSObject.Properties.Name -contains 'speckit')
+        $hasSpeckit = $ocConfig.agent.PSObject.Properties.Name -contains 'speckit'
+        $hasAgentPath = $ocConfig.skills.paths -contains '~/.agents/skills'
+        return ($hasSpeckit -and $hasAgentPath)
     }
     return $false
-} -SkipReason "agent already present in config"
+} -SkipReason "already fully configured"
 
 # ── 10. Initialization & Health ─────────────────────────────────────────────
 Invoke-Task -Name "CodeGraph Init & Health Check" -Script {

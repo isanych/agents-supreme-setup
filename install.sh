@@ -84,7 +84,7 @@ invoke_task "GitHub CLI" \
 
 # ── 6. OpenSkills Collection ────────────────────────────────────────────────
 invoke_task "OpenSkills Repositories" \
-    'for repo in anthropics/skills mattpocock/skills JuliusBrussee/caveman safishamsi/graphify nexu-io/open-design; do npx openskills install "$repo" -y 2>&1 | tail -1; done'
+    'for repo in anthropics/skills mattpocock/skills JuliusBrussee/caveman safishamsi/graphify nexu-io/open-design benjitaylor/agentation; do npx openskills install "$repo" -y 2>&1 | tail -1; done'
 
 # ── 7. YAML Fix ─────────────────────────────────────────────────────────────
 invoke_task "YAML Patch (open-design-landing)" \
@@ -94,11 +94,15 @@ invoke_task "YAML Patch (open-design-landing)" \
 invoke_task "Configurations Sync" \
     'conf_dir="$HOME/.config/opencode"; mkdir -p "$conf_dir"; if [ -d "$REPO_DIR/config" ]; then cp "$REPO_DIR/config/opencode.json" "$conf_dir/opencode.json" 2>/dev/null; cp "$REPO_DIR/config/oh-my-openagent.json" "$conf_dir/oh-my-openagent.json" 2>/dev/null; cp "$REPO_DIR/config/AGENTS.md" "$conf_dir/AGENTS.md" 2>/dev/null; sk_src="$REPO_DIR/config/skills/codegraph/SKILL.md"; if [ -f "$sk_src" ]; then mkdir -p "$conf_dir/skills/codegraph"; cp "$sk_src" "$conf_dir/skills/codegraph/SKILL.md"; fi; else remote="https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"; curl -fsSL "$remote/config/opencode.json" -o "$conf_dir/opencode.json"; curl -fsSL "$remote/config/oh-my-openagent.json" -o "$conf_dir/oh-my-openagent.json"; curl -fsSL "$remote/config/AGENTS.md" -o "$conf_dir/AGENTS.md"; fi'
 
-# ── 9. SpecKit Agent Injection ──────────────────────────────────────────────
-invoke_task "SpecKit Agent Injection" \
-    'conf_dir="$HOME/.config/opencode"; tmp=$(mktemp); python3 -c "
-import json, sys
-with open(\"$conf_dir/opencode.json\") as f: cfg = json.load(f)
+# ── 9. Post-Install: Config Hardening ──────────────────────────────────────
+invoke_task "Post-Install: Config Hardening" \
+    'conf_dir="$HOME/.config/opencode"; python3 -c "
+import json, sys, os
+conf_dir = os.environ.get(\"conf_dir\", os.path.expanduser(\"~/.config/opencode\"))
+cfg_path = os.path.join(conf_dir, \"opencode.json\")
+with open(cfg_path) as f: cfg = json.load(f)
+
+# 9a. Inject speckit agent if missing
 agents = cfg.get(\"agent\", {})
 if \"speckit\" not in agents:
     agents[\"speckit\"] = {
@@ -108,13 +112,18 @@ if \"speckit\" not in agents:
         \"prompt\": \"You are the SpecKit Agent. Execute the full 7-step SDD workflow: constitution, specify, clarify, plan, validate, tasks, implement. Always use /speckit.* commands. Never skip steps.\"
     }
     cfg[\"agent\"] = agents
-    with open(\"$conf_dir/opencode.json\", \"w\") as f: json.dump(cfg, f, indent=2)
-    print(\"injected\")
-else:
-    print(\"present\")
+
+# 9b. Ensure all 3 skill paths are registered
+required_paths = [\"~/.config/opencode/skills\", \"~/.claude/skills\", \"~/.agents/skills\"]
+current_paths = cfg.get(\"skills\", {}).get(\"paths\", [])
+merged = current_paths + [p for p in required_paths if p not in current_paths]
+cfg.setdefault(\"skills\", {})[\"paths\"] = merged
+
+with open(cfg_path, \"w\") as f: json.dump(cfg, f, indent=2)
+print(\"configured\")
 " 2>/dev/null' \
-    'grep -q '"speckit"' "$HOME/.config/opencode/opencode.json" 2>/dev/null' \
-    "agent already present in config"
+    'python3 -c "import json; cfg=json.load(open(os.path.expanduser(\"~/.config/opencode/opencode.json\"))); a=cfg.get(\"agent\",{}); p=cfg.get(\"skills\",{}).get(\"paths\",[]); import sys; sys.exit(0 if \"speckit\" in a and \"~/.agents/skills\" in p else 1)" 2>/dev/null' \
+    "already fully configured"
 
 # ── 10. Initialization & Health ─────────────────────────────────────────────
 invoke_task "CodeGraph Init & Health Check" \
