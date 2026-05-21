@@ -44,6 +44,30 @@ function Remove-NpmPkg([string]$Pkg) {
   else                      { Write-Step $Pkg 'skip' "${DG}not found / skipped${RST}" }
 }
 
+function Remove-ManagedBlock {
+  param(
+    [Parameter(Mandatory=$true)][string]$Path,
+    [Parameter(Mandatory=$true)][string]$BeginMarker,
+    [Parameter(Mandatory=$true)][string]$EndMarker
+  )
+
+  if (-not (Test-Path -LiteralPath $Path)) { return 'missing' }
+
+  $existing = Get-Content -LiteralPath $Path -Raw
+  $pattern = [regex]::Escape($BeginMarker) + '.*?' + [regex]::Escape($EndMarker) + '\r?\n?'
+  $regex = [regex]::new($pattern, [System.Text.RegularExpressions.RegexOptions]::Singleline)
+  if (-not $regex.IsMatch($existing)) { return 'unmanaged' }
+
+  $cleaned = $regex.Replace($existing, '').Trim()
+  if ([string]::IsNullOrWhiteSpace($cleaned)) {
+    Remove-Item -LiteralPath $Path -Force
+  } else {
+    [System.IO.File]::WriteAllText($Path, "$cleaned`n", [System.Text.UTF8Encoding]::new($false))
+  }
+
+  return 'removed'
+}
+
 $NpmPackages = @(
   "opencode-ai", "bun", "opencode-snippets", "opencode-snip", "opencode-notify",
   "opencode-mem", "opencode-quota", "opencode-background-agents", "opencode-worktree",
@@ -136,7 +160,30 @@ if (Test-Path $appDataConf) {
   catch { Write-Step "APPDATA\opencode" 'fail' "${NR}$_${RST}" }
 }
 
-# ── Step 6: logs ──────────────────────────────────────────────────────────────
+# ── Step 6: Claude / Copilot managed instructions ─────────────────────────────
+[Console]::WriteLine("")
+[Console]::WriteLine("  ${NC}── ai compatibility $('─' * 36)${RST}")
+$q3 = "Remove Claude/Copilot blocks"
+$pad3 = [Math]::Max(1, 28 - $q3.Length)
+[Console]::Write("  ${NP}?${RST} $q3$(" " * $pad3) ${DG}[${RST}${NR}Y${RST}${DG}/n]${RST} > ")
+$ansCompat = [Console]::ReadLine()
+if ($ansCompat -notmatch '^[Nn]') {
+  $claudeStatus = Remove-ManagedBlock -Path "$env:USERPROFILE\.claude\CLAUDE.md" -BeginMarker "<!-- opencode-supreme-setup:claude:begin -->" -EndMarker "<!-- opencode-supreme-setup:claude:end -->"
+  switch ($claudeStatus) {
+    'removed'   { Write-Step "~/.claude/CLAUDE.md" 'ok' "${DG}managed block removed${RST}" }
+    default     { Write-Step "~/.claude/CLAUDE.md" 'skip' "${DG}not managed / not found${RST}" }
+  }
+
+  $copilotStatus = Remove-ManagedBlock -Path "$env:USERPROFILE\.copilot\copilot-instructions.md" -BeginMarker "<!-- opencode-supreme-setup:copilot:begin -->" -EndMarker "<!-- opencode-supreme-setup:copilot:end -->"
+  switch ($copilotStatus) {
+    'removed'   { Write-Step "~/.copilot/copilot-instructions.md" 'ok' "${DG}managed block removed${RST}" }
+    default     { Write-Step "~/.copilot/copilot-instructions.md" 'skip' "${DG}not managed / not found${RST}" }
+  }
+} else {
+  Write-Step "Claude/Copilot blocks kept" 'skip' "${DG}skipped by user${RST}"
+}
+
+# ── Step 7: logs ──────────────────────────────────────────────────────────────
 [Console]::WriteLine("")
 [Console]::WriteLine("  ${NC}── cleanup logs $('─' * 41)${RST}")
 $logs = Get-ChildItem "$env:TEMP\oc_setup_*.log" -ErrorAction SilentlyContinue

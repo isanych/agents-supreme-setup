@@ -38,6 +38,7 @@ git clone https://github.com/skeletorflet/opencode-supreme-setup.git && cd openc
 | **Plugins** | 13 plugins — snippets, snip, notify, mem, quota, background-agents, worktree, context-pruning, smart-title, ocwatch, superpowers, supermemory, oh-my-openagent |
 | **MCP Servers** | web-search (Tavily), pdf-reader, google-drive, memory-plus, codegraph |
 | **Memory** | opencode-mem (vector-DB, web UI localhost:4747) + supermemory (cross-session knowledge) |
+| **Assistant Compatibility** | Repo-native instructions plus optional installer sync for OpenCode, Claude Code, and GitHub Copilot CLI |
 | **Token Savings** | `snip` CLI — filters shell output, 60-90% fewer tokens |
 | **Model** | 100% `opencode-go/deepseek-v4-flash` across all agents + fallbacks |
 | **Optimizations** | Hashline edits, runtime fallback (auto-retry 400/429/503/529), dynamic context pruning (dedup, supersede writes, purge errors), auto-resume, aggressive truncation, streaming tools |
@@ -65,7 +66,7 @@ The installer runs 10 automated steps (Turbo Installer v3):
 | 5 | GitHub CLI (via winget/brew/apt) |
 | 6 | OpenSkills repositories — anthropics/skills, mattpocock/skills, caveman, graphify, open-design |
 | 7 | YAML Patch — fixes open-design-landing SKILL.md syntax |
-| 8 | Config Sync — copies opencode.json, oh-my-openagent.json, AGENTS.md, codegraph skill |
+| 8 | Config Sync — copies OpenCode config plus optional managed Claude/Copilot instruction blocks when those tools are detected |
 | 9 | SpecKit Agent injection — adds unified speckit agent to opencode.json |
 | 10 | CodeGraph init & oh-my-openagent doctor health check |
 
@@ -212,6 +213,28 @@ ulw <task>                        # Ultrawork mode (parallel agents)
 npx openskills read <name>        # Load marketplace skill
 ```
 
+## Repository AI Compatibility
+
+This repository now ships maintenance guidance for all three agent surfaces used around the project:
+
+| Surface | File |
+|---------|------|
+| OpenCode | `AGENTS.md` |
+| Claude Code | `CLAUDE.md` |
+| GitHub Copilot CLI | `.github/copilot-instructions.md` |
+
+They are intended to stay aligned on repository-maintenance rules while still using the native instruction format for each tool.
+
+For machine-level setup, the installers also ship managed global templates:
+
+| Tool | Installed target | Source template |
+|------|------------------|-----------------|
+| OpenCode | `~/.config/opencode/*` | `config/opencode.json`, `config/oh-my-openagent.json`, `config/AGENTS.md` |
+| Claude Code | `~/.claude/CLAUDE.md` (managed block) | `config/CLAUDE.md` |
+| GitHub Copilot CLI | `~/.copilot/copilot-instructions.md` (managed block) | `config/copilot-instructions.md` |
+
+Claude and Copilot blocks are only added when the installer detects that tool's CLI or config directory.
+
 ## OpenCode Tool Mapping
 
 Skills referencing Claude Code tools must use OpenCode equivalents:
@@ -233,9 +256,15 @@ NEVER call `todoWrite` — it will fail. Use the `task_*` tools above.
 | `~/.config/opencode/opencode.json` | Main config — plugins, agents, model, skills path |
 | `~/.config/opencode/oh-my-openagent.json` | Plugin config — sub-agents, team mode, MCP servers, fallback, pruning |
 | `~/.config/opencode/AGENTS.md` | Global caveman instructions + skill references |
+| `~/.claude/CLAUDE.md` | Claude Code global instructions managed by the installer when Claude is detected |
+| `~/.copilot/copilot-instructions.md` | Copilot CLI global instructions managed by the installer when Copilot is detected |
+| `CLAUDE.md` | Claude Code compatibility instructions for maintaining this repo |
+| `.github/copilot-instructions.md` | GitHub Copilot CLI compatibility instructions for maintaining this repo |
 | `config/opencode.json` | Reference template (project copy) |
 | `config/oh-my-openagent.json` | Reference template (project copy) |
 | `config/AGENTS.md` | Reference template (project copy) |
+| `config/CLAUDE.md` | Global Claude Code instruction template installed as a managed block |
+| `config/copilot-instructions.md` | Global Copilot CLI instruction template installed as a managed block |
 | `config/skills/` | 138 reference skill definitions synced to user config |
 | `config/skills.txt` | Index of all config skill names |
 | `install.ps1` | Windows installer (PowerShell 7+) |

@@ -36,6 +36,34 @@ ask() {
   [[ "$ans" =~ ^[Yy] ]]
 }
 
+remove_managed_block() {
+  local target="$1" begin_marker="$2" end_marker="$3"
+  python3 - "$target" "$begin_marker" "$end_marker" <<'PY'
+import pathlib
+import re
+import sys
+
+target = pathlib.Path(sys.argv[1]).expanduser()
+begin_marker = sys.argv[2]
+end_marker = sys.argv[3]
+
+if not target.exists():
+    sys.exit(1)
+
+text = target.read_text(encoding="utf-8")
+pattern = re.compile(re.escape(begin_marker) + r".*?" + re.escape(end_marker) + r"\n?", re.S)
+updated, count = pattern.subn("", text)
+if count == 0:
+    sys.exit(2)
+
+cleaned = updated.strip()
+if cleaned:
+    target.write_text(cleaned + "\n", encoding="utf-8")
+else:
+    target.unlink()
+PY
+}
+
 NPM_PACKAGES=(
   "opencode-ai" "bun" "opencode-snippets" "opencode-snip" "opencode-notify"
   "opencode-mem" "opencode-quota" "opencode-background-agents" "opencode-worktree"
@@ -99,7 +127,25 @@ for extra in "$HOME/.local/share/opencode" "$HOME/.local/state/opencode" "$HOME/
   if [[ -d "$extra" ]]; then rm -rf "$extra" 2>/dev/null && step_ok "$extra" "removed"; fi
 done
 
-# ── Step 6: logs ──────────────────────────────────────────────────────────────
+# ── Step 6: Claude / Copilot managed instructions ─────────────────────────────
+printf "\n  ${NeonCyan}── ai compatibility %s${Reset}\n" "$(printf '─%.0s' {1..36})"
+if ask "Remove Claude/Copilot blocks" y; then
+  if remove_managed_block "$HOME/.claude/CLAUDE.md" "<!-- opencode-supreme-setup:claude:begin -->" "<!-- opencode-supreme-setup:claude:end -->" 2>/dev/null; then
+    step_ok "~/.claude/CLAUDE.md" "managed block removed"
+  else
+    step_skip "~/.claude/CLAUDE.md" "not managed / not found"
+  fi
+
+  if remove_managed_block "$HOME/.copilot/copilot-instructions.md" "<!-- opencode-supreme-setup:copilot:begin -->" "<!-- opencode-supreme-setup:copilot:end -->" 2>/dev/null; then
+    step_ok "~/.copilot/copilot-instructions.md" "managed block removed"
+  else
+    step_skip "~/.copilot/copilot-instructions.md" "not managed / not found"
+  fi
+else
+  step_skip "Claude/Copilot blocks kept" "skipped by user"
+fi
+
+# ── Step 7: logs ──────────────────────────────────────────────────────────────
 printf "\n  ${NeonCyan}── cleanup logs %s${Reset}\n" "$(printf '─%.0s' {1..41})"
 LOG_COUNT=$(find /tmp -maxdepth 1 -name 'oc_setup_*.log' 2>/dev/null | wc -l)
 if [[ "$LOG_COUNT" -gt 0 ]]; then

@@ -50,13 +50,132 @@ invoke_task() {
     return 0
 }
 
+tool_available() {
+    local tool
+    for tool in "$@"; do
+        if command -v "$tool" &>/dev/null; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+is_root() {
+    [ "${EUID:-$(id -u)}" -eq 0 ]
+}
+
+apt_install_cmd() {
+    if is_root; then
+        apt "$@"
+    elif command -v sudo &>/dev/null; then
+        sudo apt "$@"
+    else
+        echo "sudo is required to install packages with apt" >&2
+        return 1
+    fi
+}
+
+show_ubuntu_tool_install_help() {
+    local missing_tools=("$@")
+    local step=1
+
+    echo -e "${RED}Missing required tools:${NC} ${missing_tools[*]}"
+    echo -e "${YELLOW}This installer expects npm, npx, and bunx to already be available.${NC}"
+    echo -e "${CYAN}Ubuntu install recommendations:${NC}"
+
+    if ! tool_available npm || ! tool_available npx; then
+        echo "  ${step}. Install Node.js (includes npm and npx):"
+        if is_root; then
+            echo "     apt update"
+            echo "     apt install -y curl ca-certificates"
+            echo "     curl -fsSL https://deb.nodesource.com/setup_lts.x | bash -"
+            echo "     apt install -y nodejs"
+        else
+            echo "     sudo apt update"
+            echo "     sudo apt install -y curl ca-certificates"
+            echo "     curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -"
+            echo "     sudo apt install -y nodejs"
+        fi
+        step=$((step + 1))
+    fi
+
+    if ! tool_available bunx; then
+        echo "  ${step}. Install Bun (provides bunx):"
+        echo "     curl -fsSL https://bun.sh/install | bash"
+        echo "     source ~/.bashrc"
+        step=$((step + 1))
+    fi
+
+    echo "  ${step}. Confirm the tools are available:"
+    for tool in "${missing_tools[@]}"; do
+        echo "     $tool --version"
+    done
+    step=$((step + 1))
+    echo "  ${step}. Re-run ./install.sh"
+}
+
+require_expected_tools() {
+    local missing_tools=()
+    local tool
+
+    for tool in npm npx bunx; do
+        if ! tool_available "$tool"; then
+            missing_tools+=("$tool")
+        fi
+    done
+
+    if [ "${#missing_tools[@]}" -gt 0 ]; then
+        echo ""
+        show_ubuntu_tool_install_help "${missing_tools[@]}"
+        exit 1
+    fi
+}
+
+sync_repo_file() {
+    local relative_path="$1" destination="$2" remote_base="$3"
+    mkdir -p "$(dirname "$destination")"
+    if [ -f "$REPO_DIR/$relative_path" ]; then
+        cp "$REPO_DIR/$relative_path" "$destination" 2>/dev/null
+    else
+        curl -fsSL "$remote_base/$relative_path" -o "$destination"
+    fi
+}
+
+upsert_managed_block() {
+    local target="$1" begin_marker="$2" end_marker="$3" content_path="$4"
+    mkdir -p "$(dirname "$target")"
+    python3 - "$target" "$begin_marker" "$end_marker" "$content_path" <<'PY'
+import pathlib
+import re
+import sys
+
+target = pathlib.Path(sys.argv[1]).expanduser()
+begin_marker = sys.argv[2]
+end_marker = sys.argv[3]
+content_path = pathlib.Path(sys.argv[4]).expanduser()
+content = content_path.read_text(encoding="utf-8").strip()
+block = f"{begin_marker}\n{content}\n{end_marker}\n"
+
+existing = target.read_text(encoding="utf-8") if target.exists() else ""
+pattern = re.compile(re.escape(begin_marker) + r".*?" + re.escape(end_marker) + r"\n?", re.S)
+cleaned = pattern.sub("", existing).strip()
+
+target.parent.mkdir(parents=True, exist_ok=True)
+if cleaned:
+    target.write_text(block + "\n" + cleaned + "\n", encoding="utf-8")
+else:
+    target.write_text(block, encoding="utf-8")
+PY
+}
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+require_expected_tools
+
 show_banner
 echo ""
 echo -e "  ${YELLOW}Press ENTER to start or Ctrl+C to cancel...${NC}"
 read -r </dev/tty 2>/dev/null || true
 echo ""
-
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 
 # ── 1. Prerequisites ────────────────────────────────────────────────────────
 invoke_task "Prerequisites (Node.js & Bash)" \
@@ -78,7 +197,7 @@ invoke_task "oh-my-openagent (Bun runtime)" \
 
 # ── 5. GitHub CLI ───────────────────────────────────────────────────────────
 invoke_task "GitHub CLI" \
-    'if command -v brew &>/dev/null; then brew install gh 2>&1 | tail -1; elif command -v apt &>/dev/null; then sudo apt install -y gh 2>&1 | tail -1; else command -v gh; fi' \
+    'if command -v brew &>/dev/null; then brew install gh 2>&1 | tail -1; elif command -v apt &>/dev/null; then apt_install_cmd install -y gh 2>&1 | tail -1; else command -v gh; fi' \
     'command -v gh' \
     "already installed"
 
@@ -92,7 +211,7 @@ invoke_task "YAML Patch (open-design-landing)" \
 
 # ── 8. Config Sync ──────────────────────────────────────────────────────────
 invoke_task "Configurations Sync" \
-    'conf_dir="$HOME/.config/opencode"; mkdir -p "$conf_dir"; if [ -d "$REPO_DIR/config" ]; then cp "$REPO_DIR/config/opencode.json" "$conf_dir/opencode.json" 2>/dev/null; cp "$REPO_DIR/config/oh-my-openagent.json" "$conf_dir/oh-my-openagent.json" 2>/dev/null; cp "$REPO_DIR/config/AGENTS.md" "$conf_dir/AGENTS.md" 2>/dev/null; sk_src="$REPO_DIR/config/skills/codegraph/SKILL.md"; if [ -f "$sk_src" ]; then mkdir -p "$conf_dir/skills/codegraph"; cp "$sk_src" "$conf_dir/skills/codegraph/SKILL.md"; fi; else remote="https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"; curl -fsSL "$remote/config/opencode.json" -o "$conf_dir/opencode.json"; curl -fsSL "$remote/config/oh-my-openagent.json" -o "$conf_dir/oh-my-openagent.json"; curl -fsSL "$remote/config/AGENTS.md" -o "$conf_dir/AGENTS.md"; fi'
+    'remote="https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"; conf_dir="$HOME/.config/opencode"; sync_repo_file "config/opencode.json" "$conf_dir/opencode.json" "$remote"; sync_repo_file "config/oh-my-openagent.json" "$conf_dir/oh-my-openagent.json" "$remote"; sync_repo_file "config/AGENTS.md" "$conf_dir/AGENTS.md" "$remote"; sync_repo_file "config/skills/codegraph/SKILL.md" "$conf_dir/skills/codegraph/SKILL.md" "$remote"; if tool_available claude || [ -d "$HOME/.claude" ]; then claude_tmp=$(mktemp); sync_repo_file "config/CLAUDE.md" "$claude_tmp" "$remote"; upsert_managed_block "$HOME/.claude/CLAUDE.md" "<!-- opencode-supreme-setup:claude:begin -->" "<!-- opencode-supreme-setup:claude:end -->" "$claude_tmp"; rm -f "$claude_tmp"; fi; if tool_available github-copilot copilot || [ -d "$HOME/.copilot" ]; then copilot_tmp=$(mktemp); sync_repo_file "config/copilot-instructions.md" "$copilot_tmp" "$remote"; upsert_managed_block "$HOME/.copilot/copilot-instructions.md" "<!-- opencode-supreme-setup:copilot:begin -->" "<!-- opencode-supreme-setup:copilot:end -->" "$copilot_tmp"; rm -f "$copilot_tmp"; fi'
 
 # ── 9. Post-Install: Config Hardening ──────────────────────────────────────
 invoke_task "Post-Install: Config Hardening" \

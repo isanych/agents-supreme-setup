@@ -114,6 +114,28 @@ $agentsExists = Test-Path -LiteralPath $agentsMd
 $agentsNonEmpty = $agentsExists -and ((Get-Content -LiteralPath $agentsMd).Count -gt 10)
 Write-TestResult $cat 'config/AGENTS.md exists and non-empty' $agentsNonEmpty
 
+# 1.4 Claude/Copilot compatibility instructions
+$claudeMd = "$projectRoot/CLAUDE.md"
+$claudeExists = Test-Path -LiteralPath $claudeMd
+$claudeNonEmpty = $claudeExists -and ((Get-Content -LiteralPath $claudeMd).Count -gt 10)
+Write-TestResult $cat 'CLAUDE.md exists and non-empty' $claudeNonEmpty
+
+$copilotMd = "$projectRoot/.github/copilot-instructions.md"
+$copilotExists = Test-Path -LiteralPath $copilotMd
+$copilotNonEmpty = $copilotExists -and ((Get-Content -LiteralPath $copilotMd).Count -gt 10)
+Write-TestResult $cat '.github/copilot-instructions.md exists and non-empty' $copilotNonEmpty
+
+# 1.5 Claude/Copilot install templates
+$configClaudeMd = "$projectRoot/config/CLAUDE.md"
+$configClaudeExists = Test-Path -LiteralPath $configClaudeMd
+$configClaudeNonEmpty = $configClaudeExists -and ((Get-Content -LiteralPath $configClaudeMd).Count -gt 10)
+Write-TestResult $cat 'config/CLAUDE.md exists and non-empty' $configClaudeNonEmpty
+
+$configCopilotMd = "$projectRoot/config/copilot-instructions.md"
+$configCopilotExists = Test-Path -LiteralPath $configCopilotMd
+$configCopilotNonEmpty = $configCopilotExists -and ((Get-Content -LiteralPath $configCopilotMd).Count -gt 10)
+Write-TestResult $cat 'config/copilot-instructions.md exists and non-empty' $configCopilotNonEmpty
+
 # ═══════════════════════════════════════════════════════════════════════
 # Category 2: Cross-Reference Consistency
 # ═══════════════════════════════════════════════════════════════════════
@@ -275,6 +297,13 @@ Write-TestResult $cat 'install.ps1 has pwsh shebang' $ips1Shebang
 $ishOk = Test-Path -LiteralPath $installSh
 $ishShebang = $ishOk -and ((Get-Content -LiteralPath $installSh -TotalCount 1) -match 'bash')
 Write-TestResult $cat 'install.sh has bash shebang' $ishShebang
+
+$installPs1Content = if ($ips1Ok) { Get-Content -LiteralPath $installPs1 -Raw } else { '' }
+$installShContent = if ($ishOk) { Get-Content -LiteralPath $installSh -Raw } else { '' }
+Write-TestResult $cat 'install.sh syncs Claude template' ($installShContent -match 'config/CLAUDE\.md')
+Write-TestResult $cat 'install.sh syncs Copilot template' ($installShContent -match 'config/copilot-instructions\.md')
+Write-TestResult $cat 'install.ps1 syncs Claude template' ($installPs1Content -match 'config/CLAUDE\.md')
+Write-TestResult $cat 'install.ps1 syncs Copilot template' ($installPs1Content -match 'config/copilot-instructions\.md')
 
 Write-TestResult $cat 'uninstall.ps1 exists' (Test-Path -LiteralPath $uninstallPs1)
 Write-TestResult $cat 'uninstall.sh exists' (Test-Path -LiteralPath $uninstallSh)

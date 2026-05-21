@@ -56,6 +56,11 @@ For bulk additions (e.g., importing from a skill registry):
 - install.sh: bash 4+, color constants, run() pattern
 - No hardcoded paths, use $ConfigDir / $CONFIG_DIR
 
+## AI instruction compatibility
+- Keep `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` aligned on repository-maintenance rules.
+- Keep `config/CLAUDE.md` and `config/copilot-instructions.md` aligned with the installer behavior for global Claude/Copilot setup.
+- If a change affects counts, install behavior, validation expectations, or managed instruction targets, update the docs and both test suites in the same PR.
+
 ## PR process
 1. Fork + branch: `feat/my-thing`
 2. Test: `opencode --version` starts clean

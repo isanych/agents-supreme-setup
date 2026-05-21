@@ -43,6 +43,6 @@ jobs:
           echo "### Validation complete"
           echo "- opencode.json: validated"
           echo "- oh-my-openagent.json: validated"
-          echo "- AGENTS.md: present"
+          echo "- AI instructions: repo + install templates present"
           echo "- Skills: ecosystem validated"
-          echo "- Installers: checked"
+          echo "- Installers: checked for OpenCode / Claude / Copilot sync"

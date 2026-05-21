@@ -147,6 +147,34 @@ else
   fail "$CAT" "config/AGENTS.md exists and non-empty"
 fi
 
+# 1.4 Claude/Copilot compatibility instructions
+CLAUDE_MD="$PROJECT_ROOT/CLAUDE.md"
+COPILOT_MD="$PROJECT_ROOT/.github/copilot-instructions.md"
+if [[ -f "$CLAUDE_MD" ]] && [[ $(wc -l < "$CLAUDE_MD" | tr -d ' ') -gt 10 ]]; then
+  pass "$CAT" "CLAUDE.md exists and non-empty"
+else
+  fail "$CAT" "CLAUDE.md exists and non-empty"
+fi
+if [[ -f "$COPILOT_MD" ]] && [[ $(wc -l < "$COPILOT_MD" | tr -d ' ') -gt 10 ]]; then
+  pass "$CAT" ".github/copilot-instructions.md exists and non-empty"
+else
+  fail "$CAT" ".github/copilot-instructions.md exists and non-empty"
+fi
+
+# 1.5 Claude/Copilot install templates
+CONFIG_CLAUDE_MD="$PROJECT_ROOT/config/CLAUDE.md"
+CONFIG_COPILOT_MD="$PROJECT_ROOT/config/copilot-instructions.md"
+if [[ -f "$CONFIG_CLAUDE_MD" ]] && [[ $(wc -l < "$CONFIG_CLAUDE_MD" | tr -d ' ') -gt 10 ]]; then
+  pass "$CAT" "config/CLAUDE.md exists and non-empty"
+else
+  fail "$CAT" "config/CLAUDE.md exists and non-empty"
+fi
+if [[ -f "$CONFIG_COPILOT_MD" ]] && [[ $(wc -l < "$CONFIG_COPILOT_MD" | tr -d ' ') -gt 10 ]]; then
+  pass "$CAT" "config/copilot-instructions.md exists and non-empty"
+else
+  fail "$CAT" "config/copilot-instructions.md exists and non-empty"
+fi
+
 # ═══════════════════════════════════════════════════════════════════════
 # Category 2: Cross-Reference Consistency
 # ═══════════════════════════════════════════════════════════════════════
@@ -331,6 +359,14 @@ USH="$PROJECT_ROOT/uninstall.sh"
   || fail "$CAT" "install.ps1 has pwsh shebang"
 [[ -f "$ISH" ]] && head -1 "$ISH" | grep -q 'bash' && pass "$CAT" "install.sh has bash shebang" \
   || fail "$CAT" "install.sh has bash shebang"
+[[ -f "$ISH" ]] && grep -q 'config/CLAUDE.md' "$ISH" && pass "$CAT" "install.sh syncs Claude template" \
+  || fail "$CAT" "install.sh syncs Claude template"
+[[ -f "$ISH" ]] && grep -q 'config/copilot-instructions.md' "$ISH" && pass "$CAT" "install.sh syncs Copilot template" \
+  || fail "$CAT" "install.sh syncs Copilot template"
+[[ -f "$IPS1" ]] && grep -q 'config/CLAUDE.md' "$IPS1" && pass "$CAT" "install.ps1 syncs Claude template" \
+  || fail "$CAT" "install.ps1 syncs Claude template"
+[[ -f "$IPS1" ]] && grep -q 'config/copilot-instructions.md' "$IPS1" && pass "$CAT" "install.ps1 syncs Copilot template" \
+  || fail "$CAT" "install.ps1 syncs Copilot template"
 [[ -f "$UPS1" ]] && pass "$CAT" "uninstall.ps1 exists" \
   || fail "$CAT" "uninstall.ps1 exists"
 [[ -f "$USH" ]] && pass "$CAT" "uninstall.sh exists" \

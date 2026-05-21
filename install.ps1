@@ -131,32 +131,95 @@ Invoke-Task -Name "YAML Patch (open-design-landing)" -Script {
     }
 }
 
+function Test-ToolAvailable {
+    param([string[]]$Names)
+    foreach ($name in $Names) {
+        if (Get-Command $name -ErrorAction SilentlyContinue) { return $true }
+    }
+    return $false
+}
+
+function Sync-RepoFile {
+    param(
+        [Parameter(Mandatory=$true)][string]$RepoDir,
+        [Parameter(Mandatory=$true)][string]$RelativePath,
+        [Parameter(Mandatory=$true)][string]$Destination
+    )
+
+    $remoteBase = "https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"
+    $destinationDir = Split-Path -Path $Destination -Parent
+    if ($destinationDir -and -not (Test-Path $destinationDir)) {
+        New-Item -ItemType Directory -Path $destinationDir -Force | Out-Null
+    }
+
+    $localRelativePath = $RelativePath -replace '/', '\'
+    $localPath = if ($RepoDir) { Join-Path $RepoDir $localRelativePath } else { $null }
+
+    if ($localPath -and (Test-Path $localPath)) {
+        Copy-Item -LiteralPath $localPath -Destination $Destination -Force
+    } else {
+        Invoke-RestMethod "$remoteBase/$RelativePath" -OutFile $Destination -ErrorAction Stop
+    }
+}
+
+function Update-ManagedBlock {
+    param(
+        [Parameter(Mandatory=$true)][string]$Path,
+        [Parameter(Mandatory=$true)][string]$BeginMarker,
+        [Parameter(Mandatory=$true)][string]$EndMarker,
+        [Parameter(Mandatory=$true)][string]$ContentPath
+    )
+
+    $content = [System.IO.File]::ReadAllText($ContentPath).Trim()
+    $block = "$BeginMarker`n$content`n$EndMarker`n"
+    $existing = if (Test-Path -LiteralPath $Path) { Get-Content -LiteralPath $Path -Raw } else { '' }
+    $pattern = [regex]::Escape($BeginMarker) + '.*?' + [regex]::Escape($EndMarker) + '\r?\n?'
+    $regex = [regex]::new($pattern, [System.Text.RegularExpressions.RegexOptions]::Singleline)
+    $cleaned = $regex.Replace($existing, '').Trim()
+
+    $destinationDir = Split-Path -Path $Path -Parent
+    if ($destinationDir -and -not (Test-Path $destinationDir)) {
+        New-Item -ItemType Directory -Path $destinationDir -Force | Out-Null
+    }
+
+    $newContent = if ([string]::IsNullOrWhiteSpace($cleaned)) {
+        $block
+    } else {
+        "$block`n$cleaned`n"
+    }
+
+    [System.IO.File]::WriteAllText($Path, $newContent, [System.Text.UTF8Encoding]::new($false))
+}
+
 # ── 8. Config Sync ──────────────────────────────────────────────────────────
 Invoke-Task -Name "Configurations Sync" -Script {
     $confDir = "$env:USERPROFILE\.config\opencode"
+    $claudeDir = "$env:USERPROFILE\.claude"
+    $copilotDir = "$env:USERPROFILE\.copilot"
     $repoDir = $script:repoRoot
+    Sync-RepoFile -RepoDir $repoDir -RelativePath "config/opencode.json" -Destination (Join-Path $confDir "opencode.json")
+    Sync-RepoFile -RepoDir $repoDir -RelativePath "config/oh-my-openagent.json" -Destination (Join-Path $confDir "oh-my-openagent.json")
+    Sync-RepoFile -RepoDir $repoDir -RelativePath "config/AGENTS.md" -Destination (Join-Path $confDir "AGENTS.md")
+    Sync-RepoFile -RepoDir $repoDir -RelativePath "config/skills/codegraph/SKILL.md" -Destination (Join-Path $confDir "skills\codegraph\SKILL.md")
 
-    if (-not (Test-Path $confDir)) { New-Item -ItemType Directory -Path $confDir -Force | Out-Null }
-
-    $configFiles = @(
-        @{ Src="config\opencode.json"; Dst="opencode.json" },
-        @{ Src="config\oh-my-openagent.json"; Dst="oh-my-openagent.json" },
-        @{ Src="config\AGENTS.md"; Dst="AGENTS.md" }
-    )
-
-    if ($repoDir -and (Test-Path "$repoDir\config")) {
-        foreach ($cf in $configFiles) { Copy-Item -LiteralPath (Join-Path $repoDir $cf.Src) -Destination (Join-Path $confDir $cf.Dst) -Force }
-        $skillSrc = Join-Path $repoDir "config\skills\codegraph\SKILL.md"
-        $skillDst = Join-Path $confDir "skills\codegraph\SKILL.md"
-        if (Test-Path $skillSrc) {
-            $null = New-Item -ItemType Directory -Path (Split-Path $skillDst -Parent) -Force
-            Copy-Item -LiteralPath $skillSrc -Destination $skillDst -Force
+    if ((Test-ToolAvailable @("claude")) -or (Test-Path $claudeDir)) {
+        $claudeTemplate = Join-Path ([System.IO.Path]::GetTempPath()) ("opencode-supreme-claude-" + [guid]::NewGuid().ToString() + ".md")
+        try {
+            Sync-RepoFile -RepoDir $repoDir -RelativePath "config/CLAUDE.md" -Destination $claudeTemplate
+            Update-ManagedBlock -Path (Join-Path $claudeDir "CLAUDE.md") -BeginMarker "<!-- opencode-supreme-setup:claude:begin -->" -EndMarker "<!-- opencode-supreme-setup:claude:end -->" -ContentPath $claudeTemplate
+        } finally {
+            if (Test-Path $claudeTemplate) { Remove-Item $claudeTemplate -Force -ErrorAction SilentlyContinue }
         }
-    } else {
-        $configFiles | ForEach-Object -Parallel {
-            $remoteBase = "https://raw.githubusercontent.com/skeletorflet/opencode-supreme-setup/master"
-            Invoke-RestMethod "$remoteBase/$($_.Src)" -OutFile (Join-Path $using:confDir $_.Dst) -ErrorAction Stop
-        } -ThrottleLimit 5
+    }
+
+    if ((Test-ToolAvailable @("github-copilot", "copilot")) -or (Test-Path $copilotDir)) {
+        $copilotTemplate = Join-Path ([System.IO.Path]::GetTempPath()) ("opencode-supreme-copilot-" + [guid]::NewGuid().ToString() + ".md")
+        try {
+            Sync-RepoFile -RepoDir $repoDir -RelativePath "config/copilot-instructions.md" -Destination $copilotTemplate
+            Update-ManagedBlock -Path (Join-Path $copilotDir "copilot-instructions.md") -BeginMarker "<!-- opencode-supreme-setup:copilot:begin -->" -EndMarker "<!-- opencode-supreme-setup:copilot:end -->" -ContentPath $copilotTemplate
+        } finally {
+            if (Test-Path $copilotTemplate) { Remove-Item $copilotTemplate -Force -ErrorAction SilentlyContinue }
+        }
     }
 }
 
